@@ -1,0 +1,1986 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>PDV Planilha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --surface2:#f4f6fa; --surface3:#e7ecf3;
+  --text:#131a26; --muted:#5c6a7d; --line:#d8dfe9;
+  --accent:#0a9d58; --accent-strong:#07804a; --accent-soft:#e2f5ea;
+  --danger:#d92d20; --danger-soft:#fdecea; --warn:#b54708; --warn-soft:#fef3e2;
+  --info:#175cd3; --info-soft:#e8f0fe;
+  --header:#0d1626; --header-text:#eef3fa; --header-muted:#93a5bd;
+  --shadow:0 10px 30px rgba(13,22,38,.12); --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a101c; --surface:#131d2e; --surface2:#182437; --surface3:#1f2f47;
+    --text:#eef3fa; --muted:#9db0c7; --line:#26364f;
+    --accent:#22c55e; --accent-strong:#16a34a; --accent-soft:#123524;
+    --danger:#f97066; --danger-soft:#3d1a16; --warn:#fdb022; --warn-soft:#3a2a10;
+    --info:#84adff; --info-soft:#16294d;
+    --header:#070d18; --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a101c; --surface:#131d2e; --surface2:#182437; --surface3:#1f2f47;
+  --text:#eef3fa; --muted:#9db0c7; --line:#26364f;
+  --accent:#22c55e; --accent-strong:#16a34a; --accent-soft:#123524;
+  --danger:#f97066; --danger-soft:#3d1a16; --warn:#fdb022; --warn-soft:#3a2a10;
+  --info:#84adff; --info-soft:#16294d;
+  --header:#070d18; --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px)}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+svg.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Topo ===== */
+header{position:sticky;top:0;z-index:60;background:var(--header);color:var(--header-text);box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.topo{max-width:1440px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:11px;min-width:0}
+.marca-icone{width:42px;height:42px;border-radius:11px;background:var(--accent);color:#04150b;display:grid;place-items:center;flex:none}
+.marca-icone svg{width:24px;height:24px}
+.marca h1{font-size:19px;margin:0;letter-spacing:.2px;line-height:1.1}
+.marca small{color:var(--header-muted);font-size:12px;display:block;margin-top:2px}
+.status{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);
+  padding:8px 12px;border-radius:999px;font-size:12.5px;min-height:38px}
+.status .ponto{width:10px;height:10px;border-radius:50%;background:#fdb022;flex:none}
+.status.ok .ponto{background:#22c55e}
+.status.erro .ponto{background:#f04438}
+.status small{color:var(--header-muted)}
+.topo-acoes{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);
+  color:var(--text);border-radius:11px;padding:10px 15px;font-size:14px;font-weight:700;min-height:44px;transition:.15s;text-decoration:none}
+.btn:hover{border-color:var(--accent);color:var(--accent-strong)}
+.btn:active{transform:scale(.98)}
+.btn.primario{background:var(--accent);border-color:var(--accent);color:#04150b}
+.btn.primario:hover{background:var(--accent-strong);color:#fff}
+.btn.perigo{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+.btn.perigo:hover{border-color:var(--danger);color:var(--danger)}
+.btn.fantasma{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:var(--header-text)}
+.btn.fantasma:hover{border-color:var(--accent);color:#7ee2a8}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn .ic{width:18px;height:18px}
+.abas{max-width:1440px;margin:auto;padding:0 16px 10px;display:flex;gap:8px}
+.aba{flex:0 1 auto;display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid rgba(255,255,255,.16);
+  color:var(--header-muted);border-radius:999px;padding:9px 18px;font-size:14px;font-weight:700;min-height:42px}
+.aba.ativa{background:var(--accent);border-color:var(--accent);color:#04150b}
+.aba .contador{background:rgba(0,0,0,.18);border-radius:999px;padding:1px 8px;font-size:12px}
+
+main{max-width:1440px;margin:auto;padding:16px}
+.view{display:none}
+.view.ativa{display:block}
+
+/* ===== Venda ===== */
+.venda-grid{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:16px;align-items:start}
+.painel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.barra-busca{padding:14px;display:flex;gap:10px;flex-wrap:wrap}
+.campo-busca{flex:1 1 260px;display:flex;align-items:center;gap:10px;background:var(--surface2);border:2px solid var(--line);
+  border-radius:12px;padding:0 14px;min-height:54px}
+.campo-busca:focus-within{border-color:var(--accent)}
+.campo-busca svg{color:var(--muted)}
+.campo-busca input{flex:1;border:none;background:none;outline:none;font-size:16px;color:var(--text);min-width:0;height:52px}
+.btn-camera{background:var(--header);color:#7ee2a8;border-color:var(--header);min-height:54px;padding:10px 18px}
+.btn-camera:hover{color:#a7f3c5;border-color:var(--accent)}
+.dica-busca{padding:0 16px 12px;color:var(--muted);font-size:12.5px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;padding:0 14px 14px}
+.produto{background:var(--surface2);border:1px solid var(--line);border-radius:13px;overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0;color:var(--text)}
+button.produto{cursor:pointer;transition:.15s;width:100%}
+button.produto:hover{border-color:var(--accent);transform:translateY(-2px)}
+.produto .foto{aspect-ratio:4/3;background:var(--surface3);display:grid;place-items:center;overflow:hidden;position:relative}
+.produto .foto img{width:100%;height:100%;object-fit:cover;display:block}
+.produto .foto .inicial{font-size:40px;font-weight:800;color:var(--muted)}
+.produto .info{padding:11px 12px 13px;display:flex;flex-direction:column;gap:3px;flex:1}
+.produto .nome{font-weight:700;font-size:14.5px;line-height:1.3}
+.produto .codigo{color:var(--muted);font-size:11.5px}
+.produto .preco{margin-top:auto;padding-top:7px;font-size:19px;font-weight:800;color:var(--accent-strong)}
+.produto .acoes{display:flex;gap:8px;padding:0 12px 12px}
+.icone-btn{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center}
+.icone-btn:hover{border-color:var(--accent);color:var(--accent-strong)}
+.icone-btn.excluir:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-soft)}
+.icone-btn.adicionar{flex:1;width:auto;background:var(--accent-soft);border-color:transparent;color:var(--accent-strong);font-weight:800;font-size:14px;gap:6px;display:flex}
+.vazio{padding:44px 22px;text-align:center;color:var(--muted)}
+.vazio h3{color:var(--text);margin:0 0 8px;font-size:18px}
+.vazio p{margin:0 auto 18px;max-width:460px;line-height:1.55;font-size:14px}
+.vazio .linha-botoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ===== Tela de leitura: quadrado da câmera + pasta ===== */
+.leitura{padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.quadrado{position:relative;width:min(100%,470px);aspect-ratio:1/1;border:3px dashed var(--line);
+  border-radius:24px;background:var(--surface2);overflow:hidden;display:grid;place-items:center;text-align:center}
+.quadrado.ligado{border-style:solid;border-color:var(--accent);background:#000}
+#leitorPagina{position:absolute;inset:0}
+#leitorPagina video{width:100%!important;height:100%!important;object-fit:cover;display:block}
+.camera-placeholder{position:relative;z-index:2;padding:28px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.camera-placeholder .ic-grande{width:82px;height:82px;color:var(--accent-strong)}
+.camera-placeholder h2{margin:0;font-size:21px}
+.camera-placeholder p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55;max-width:330px}
+.camera-placeholder .btn{min-height:56px;padding:12px 24px;font-size:16px;border-radius:13px}
+.moldura{position:absolute;inset:15%;border:3px solid rgba(126,226,168,.95);border-radius:20px;
+  pointer-events:none;z-index:3;box-shadow:0 0 0 999px rgba(0,0,0,.30)}
+.btn-fechar-camera{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:4;
+  background:rgba(7,13,24,.85);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;
+  padding:11px 22px;font-weight:800;font-size:14.5px;min-height:48px;white-space:nowrap}
+.produto-lido{width:min(100%,470px);display:flex;align-items:center;gap:15px;background:var(--accent-soft);
+  border:1px solid var(--accent);border-radius:16px;padding:15px 17px}
+.produto-lido .foto-lida{width:78px;height:78px;border-radius:13px;background:var(--surface);overflow:hidden;
+  display:grid;place-items:center;flex:none;color:var(--muted);font-weight:800;font-size:30px}
+.produto-lido .foto-lida img{width:100%;height:100%;object-fit:cover}
+.produto-lido .info{flex:1;min-width:0}
+.produto-lido .rotulo{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--accent-strong)}
+.produto-lido .nome{font-size:19px;font-weight:800;line-height:1.3;margin-top:2px}
+.produto-lido .codigo{color:var(--muted);font-size:12.5px;margin-top:2px}
+.produto-lido .preco{font-size:32px;font-weight:800;color:var(--accent-strong);white-space:nowrap;text-align:right}
+.produto-lido .preco small{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.produto-lido.vazio-lido{background:var(--surface2);border:1px dashed var(--line);color:var(--muted);
+  justify-content:center;text-align:center;font-size:14.5px;line-height:1.55;padding:20px}
+.produto-lido.nao-encontrado{background:var(--warn-soft);border-color:var(--warn);color:var(--warn);flex-wrap:wrap}
+.produto-lido.nao-encontrado .nome{color:var(--warn)}
+.acoes-leitura{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;width:min(100%,470px)}
+.acoes-leitura .btn{min-height:62px;font-size:16px;border-radius:14px}
+.acoes-leitura .contador{background:rgba(0,0,0,.18);border-radius:999px;padding:2px 10px;font-size:13px}
+.campo-manual{flex:none;width:min(100%,470px);min-height:54px}
+.dica-leitura{width:min(100%,470px);margin:0;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.55}
+
+/* ===== Lista de produtos: um embaixo do outro ===== */
+.lista-produtos{display:flex;flex-direction:column}
+.linha-produto{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:transparent;
+  border:none;border-bottom:1px solid var(--line);padding:12px 16px;color:var(--text);font-family:inherit}
+button.linha-produto{cursor:pointer}
+button.linha-produto:hover,button.linha-produto:active{background:var(--surface2)}
+.linha-produto:last-child{border-bottom:none}
+.linha-produto .mini{width:56px;height:56px;border-radius:11px;background:var(--surface3);overflow:hidden;
+  display:grid;place-items:center;flex:none;color:var(--muted);font-weight:800;font-size:23px}
+.linha-produto .mini img{width:100%;height:100%;object-fit:cover}
+.linha-produto .info{flex:1;min-width:0}
+.linha-produto .nome{font-weight:700;font-size:15.5px;line-height:1.3}
+.linha-produto .codigo{color:var(--muted);font-size:12px;margin-top:3px}
+.linha-produto .preco-linha{font-weight:800;font-size:18px;color:var(--accent-strong);white-space:nowrap}
+.linha-produto .add-circulo{width:46px;height:46px;border-radius:50%;background:var(--accent);color:#04150b;
+  display:grid;place-items:center;flex:none}
+.linha-produto .acoes{display:flex;gap:8px;flex:none}
+.pasta-busca{padding:14px 16px 6px}
+.pasta-busca .campo-busca{min-height:52px}
+.pasta-nota{padding:4px 16px 10px;color:var(--muted);font-size:13px}
+@media(max-width:560px){
+  .linha-produto{flex-wrap:wrap;padding:12px}
+  .linha-produto .acoes{width:100%}
+  .linha-produto .acoes .adicionar{flex:1}
+  .produto-lido{flex-wrap:wrap}
+  .produto-lido .preco{margin-left:auto}
+  .acoes-leitura{grid-template-columns:1fr}
+}
+
+/* ===== Carrinho / cupom ===== */
+.carrinho{position:sticky;top:118px;overflow:hidden}
+.carrinho-cabeca{padding:15px 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px dashed var(--line)}
+.carrinho-cabeca h2{margin:0;font-size:17px}
+.carrinho-cabeca .venda-num{margin-left:auto;color:var(--muted);font-size:12.5px}
+.cliente-linha{padding:12px 16px 0}
+.cliente-linha input{width:100%;border:1px solid var(--line);background:var(--surface2);color:var(--text);
+  border-radius:10px;padding:11px 13px;font-size:15px;min-height:46px;outline:none}
+.cliente-linha input:focus{border-color:var(--accent)}
+.itens{max-height:340px;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:11px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px;align-items:center}
+.item .mini{width:50px;height:50px;border-radius:9px;background:var(--surface3);overflow:hidden;display:grid;place-items:center;flex:none;color:var(--muted);font-weight:800;font-size:19px}
+.item .mini img{width:100%;height:100%;object-fit:cover}
+.item .detalhe{flex:1;min-width:0}
+.item .nome{font-weight:700;font-size:14px;line-height:1.3}
+.item .unit{color:var(--muted);font-size:12px;margin-top:2px}
+.item .qtd{display:flex;align-items:center;gap:4px}
+.item .qtd button{width:38px;height:42px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:18px;font-weight:800;display:grid;place-items:center}
+.item .qtd input{width:52px;height:42px;text-align:center;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font-size:15px;font-weight:700;outline:none}
+.item .subtotal{font-weight:800;font-size:15px;min-width:78px;text-align:right}
+.item .remover{width:38px;height:42px;border:none;background:none;color:var(--danger);display:grid;place-items:center;border-radius:9px}
+.item .remover:hover{background:var(--danger-soft)}
+.carrinho-vazio{padding:34px 20px;text-align:center;color:var(--muted);font-size:14px;line-height:1.55}
+.ajustes{padding:4px 16px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ajustes label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px}
+.ajuste-linha{display:flex;gap:6px}
+.ajustes select,.ajustes input{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:9px;
+  padding:10px;font-size:15px;min-height:46px;outline:none;width:100%}
+.ajustes select{width:64px;flex:none}
+.totais{padding:14px 16px 6px;border-top:1px dashed var(--line);margin-top:14px}
+.totais .linha{display:flex;justify-content:space-between;padding:4px 0;font-size:14.5px;color:var(--muted)}
+.totais .linha span:last-child{font-weight:700;color:var(--text)}
+.totais .linha.desconto span:last-child{color:var(--accent-strong)}
+.totais .total{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 4px}
+.totais .total span:first-child{font-size:15px;font-weight:800;letter-spacing:.4px}
+.totais .total span:last-child{font-size:34px;font-weight:800;color:var(--accent-strong)}
+.carrinho-acoes{padding:12px 16px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-pagar{grid-column:1/-1;background:var(--accent);border:none;color:#04150b;font-size:18px;font-weight:800;
+  border-radius:13px;min-height:60px;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-pagar:hover{background:var(--accent-strong);color:#fff}
+.btn-pagar:disabled{opacity:.45;cursor:not-allowed}
+
+/* ===== Produtos / Vendas ===== */
+.barra-ferramentas{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px}
+.barra-ferramentas .campo-busca{flex:1 1 240px;min-height:50px}
+.barra-ferramentas select{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:11px;
+  padding:10px 12px;font-size:14px;font-weight:700;min-height:50px;outline:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.stat small{color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.stat strong{display:block;font-size:26px;margin-top:6px}
+.lista{display:flex;flex-direction:column;gap:10px;padding:0 14px 14px}
+.registro{display:flex;gap:12px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:13px 15px;flex-wrap:wrap}
+.registro .info{flex:1;min-width:180px}
+.registro .titulo{font-weight:800}
+.registro .sub{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.5}
+.registro .valor{font-weight:800;font-size:18px;color:var(--accent-strong)}
+.selo{display:inline-block;background:var(--accent-soft);color:var(--accent-strong);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
+.secao-titulo{display:flex;align-items:center;gap:10px;padding:16px 16px 6px;flex-wrap:wrap}
+.secao-titulo h2{margin:0;font-size:17px}
+.secao-titulo .btn{margin-left:auto}
+.nota{color:var(--muted);font-size:12.5px;padding:0 16px 14px;line-height:1.55}
+
+/* ===== Modais ===== */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(4,10,20,.68);display:none;align-items:flex-end;justify-content:center;padding:0}
+.modal.aberto{display:flex}
+.modal-caixa{background:var(--surface);color:var(--text);width:100%;max-width:560px;max-height:94dvh;overflow-y:auto;
+  border-radius:20px 20px 0 0;box-shadow:var(--shadow)}
+.modal-caixa.larga{max-width:820px}
+@media(min-width:700px){.modal{align-items:center;padding:18px}.modal-caixa{border-radius:20px}}
+.modal-cabeca{position:sticky;top:0;background:var(--surface);padding:18px 20px 12px;display:flex;align-items:center;gap:12px;z-index:2;border-bottom:1px solid var(--line)}
+.modal-cabeca h2{margin:0;font-size:19px;flex:1}
+.fechar{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);color:var(--text);display:grid;place-items:center}
+.modal-corpo{padding:18px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.campo{margin-bottom:15px}
+.campo label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
+.campo label small{color:var(--muted);font-weight:600}
+.campo input,.campo select{width:100%;border:1px solid var(--line);background:var(--surface2);color:var(--text);
+  border-radius:11px;padding:12px 14px;font-size:16px;min-height:52px;outline:none}
+.campo input:focus{border-color:var(--accent)}
+.campo .com-botao{display:flex;gap:8px}
+.campo .com-botao input{flex:1}
+.duas-colunas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.previa-foto{width:100%;aspect-ratio:16/8;border-radius:12px;background:var(--surface3);display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:13px;margin-bottom:15px;text-align:center;padding:10px}
+.previa-foto img{width:100%;height:100%;object-fit:contain}
+.erro-form{background:var(--danger-soft);color:var(--danger);border-radius:11px;padding:12px 14px;font-size:14px;font-weight:700;margin-bottom:15px;display:none;line-height:1.5}
+.erro-form.mostrar{display:block}
+.modal-botoes{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:6px}
+.btn-grande{min-height:56px;font-size:16px;border-radius:13px}
+#leitorCamera{width:100%;border-radius:14px;overflow:hidden;background:#000;min-height:260px}
+#leitorCamera video{width:100%!important}
+.scanner-msg{margin-top:14px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14.5px;line-height:1.55}
+.formas{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin-bottom:16px}
+.forma{border:2px solid var(--line);background:var(--surface2);color:var(--text);border-radius:13px;padding:15px 8px;
+  font-weight:800;font-size:14.5px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:84px;justify-content:center}
+.forma.selecionada{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-strong)}
+.notas{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.notas button{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:999px;padding:10px 16px;font-weight:800;min-height:44px}
+.troco-caixa{display:flex;justify-content:space-between;align-items:center;background:var(--accent-soft);border-radius:13px;padding:16px;margin:14px 0}
+.troco-caixa span{font-weight:800}
+.troco-caixa strong{font-size:28px;color:var(--accent-strong)}
+.troco-caixa.falta{background:var(--danger-soft)}
+.troco-caixa.falta strong{color:var(--danger)}
+.total-pagar{text-align:center;padding:6px 0 16px}
+.total-pagar small{color:var(--muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase;font-size:12px}
+.total-pagar strong{display:block;font-size:44px;color:var(--accent-strong);margin-top:4px}
+.cupom{background:#fff;color:#111;border:1px solid var(--line);border-radius:12px;padding:18px;overflow-x:auto}
+.cupom pre{margin:0;font-family:"IBM Plex Mono",monospace;font-size:13.5px;line-height:1.55;white-space:pre}
+.codigo-caixa{background:#0d1626;color:#c9f7d9;border-radius:13px;padding:16px;overflow:auto;max-height:46dvh}
+.codigo-caixa pre{margin:0;font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.55}
+.passos{margin:0 0 16px;padding-left:22px;line-height:1.65;font-size:14.5px}
+.passos li{margin-bottom:7px}
+.aviso{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:13px 15px;font-size:14px;line-height:1.55;margin-bottom:16px;font-weight:600}
+
+/* ===== Barra móvel + toast ===== */
+.barra-movel{display:none}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:200;display:flex;flex-direction:column;gap:8px;width:min(94vw,480px)}
+.toast{background:var(--header);color:#eef3fa;border-radius:13px;padding:14px 17px;font-size:14.5px;font-weight:700;
+  box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;line-height:1.45}
+.toast.erro{background:#7a1d14}
+.toast .ic{color:#7ee2a8}
+.toast.erro .ic{color:#ffb4a8}
+.girando{animation:girar 1s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+@media(max-width:1080px){.venda-grid{grid-template-columns:minmax(0,1fr) 350px}}
+@media(max-width:860px){
+  main{padding:12px 12px 96px}
+  .venda-grid{grid-template-columns:1fr}
+  .carrinho{position:static}
+  .itens{max-height:none}
+  .grade{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .marca small{display:none}
+  .status small{display:none}
+  .topo-acoes .btn span{display:none}
+  .topo-acoes .btn{padding:10px 12px}
+  .abas{padding-bottom:10px}
+  .aba{flex:1;min-width:0;justify-content:center;padding:9px 6px;gap:6px;font-size:13.5px}
+  .aba .ic{width:17px;height:17px}
+  .aba .contador{padding:1px 6px}
+  .barra-movel{display:flex;position:fixed;left:0;right:0;z-index:55;gap:12px;align-items:center;
+    bottom:0;background:var(--header);color:#eef3fa;padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    box-shadow:0 -6px 22px rgba(0,0,0,.3)}
+  .barra-movel .info{flex:1;min-width:0}
+  .barra-movel small{color:var(--header-muted);display:block;font-size:12px}
+  .barra-movel strong{font-size:24px;color:#7ee2a8}
+  .barra-movel button{background:var(--accent);color:#04150b;border:none;border-radius:12px;font-weight:800;font-size:16px;padding:0 22px;min-height:56px}
+  .barra-movel button:disabled{opacity:.45}
+  #toasts{bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media(max-width:430px){
+  .grade{grid-template-columns:repeat(2,1fr);gap:10px;padding:0 10px 12px}
+  .barra-busca{padding:12px}
+  .btn-camera{flex:1}
+  .duas-colunas{grid-template-columns:1fr}
+  .item{flex-wrap:wrap}
+  .item .subtotal{margin-left:auto}
+  .ajustes{grid-template-columns:1fr}
+  .totais .total span:last-child{font-size:30px}
+}
+@media print{
+  header,.barra-movel,#toasts,.modal-cabeca,.modal-botoes{display:none!important}
+  body{background:#fff;padding:0}
+  main{display:none}
+  .modal{position:static;background:none;padding:0}
+  .modal-caixa{box-shadow:none;max-height:none;max-width:340px;margin:auto}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-caixa" viewBox="0 0 24 24"><path d="M4 7h16v13H4z"/><path d="M4 7l2-3h12l2 3"/><path d="M9 12h6"/></symbol>
+  <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-barras" viewBox="0 0 24 24"><path d="M4 5v14M8 5v14M11 5v14M15 5v14M17.5 5v14M21 5v14"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></symbol>
+  <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M16.5 4.5l3 3L8 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-lixeira" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-carrinho" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12h10.4l2-8H6"/></symbol>
+  <symbol id="i-dinheiro" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 9.5h.01M18 14.5h.01"/></symbol>
+  <symbol id="i-cartao" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-pix" viewBox="0 0 24 24"><path d="M12 3l7 9-7 9-7-9z"/><circle cx="12" cy="12" r="2.4"/></symbol>
+  <symbol id="i-caderno" viewBox="0 0 24 24"><path d="M6 3h13v18H6z"/><path d="M6 3v18M10 8h6M10 12h6"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+  <symbol id="i-historico" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 2.3 5.6"/><path d="M4 21v-5h5M12 8v4l3 2"/></symbol>
+  <symbol id="i-codigo" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11M6 10l6 6 6-6M4 21h16"/></symbol>
+  <symbol id="i-som" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></symbol>
+  <symbol id="i-mudo" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16 9l6 6M22 9l-6 6"/></symbol>
+  <symbol id="i-tema" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4L2.5 20h19z"/><path d="M12 10v4M12 17.5h.01"/></symbol>
+  <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="3.5" height="3.5"/><rect x="13.5" y="13.5" width="3.5" height="3.5"/><path d="M15 8h2M8 15h2"/></symbol>
+</svg>
+
+<header>
+  <div class="topo">
+    <div class="marca">
+      <div class="marca-icone"><svg class="ic"><use href="#i-caixa"/></svg></div>
+      <div>
+        <h1>PDV Planilha</h1>
+        <small id="relogio">Caixa aberto</small>
+      </div>
+    </div>
+    <div class="status" id="statusBox" role="status">
+      <span class="ponto"></span>
+      <span id="statusText">Conectando na planilha…</span>
+      <small id="lastSync"></small>
+    </div>
+    <div class="topo-acoes">
+      <button class="btn fantasma" id="btnSync" type="button" title="Atualizar produtos da planilha">
+        <svg class="ic" id="iconeSync"><use href="#i-sync"/></svg><span>Sincronizar</span>
+      </button>
+      <button class="btn fantasma" id="btnNovoTop" type="button" title="Cadastrar produto novo">
+        <svg class="ic"><use href="#i-mais"/></svg><span>Cadastrar</span>
+      </button>
+      <button class="btn fantasma" id="btnCodigoTop" type="button" title="Código do Apps Script para colar na planilha">
+        <svg class="ic"><use href="#i-codigo"/></svg><span>Apps Script</span>
+      </button>
+      <button class="btn fantasma" id="btnSom" type="button" title="Som do bip ligado/desligado" aria-label="Som do bip">
+        <svg class="ic"><use href="#i-som"/></svg>
+      </button>
+      <button class="btn fantasma" id="btnTema" type="button" title="Tema claro/escuro" aria-label="Tema claro ou escuro">
+        <svg class="ic"><use href="#i-tema"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="abas" aria-label="Telas do sistema">
+    <button class="aba ativa" type="button" data-view="venda"><svg class="ic"><use href="#i-carrinho"/></svg>Venda</button>
+    <button class="aba" type="button" data-view="produtos"><svg class="ic"><use href="#i-lista"/></svg>Produtos <span class="contador" id="contadorProdutos">0</span></button>
+    <button class="aba" type="button" data-view="vendas"><svg class="ic"><use href="#i-historico"/></svg>Vendas <span class="contador" id="contadorVendas">0</span></button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= VENDA ================= -->
+  <section class="view ativa" id="view-venda">
+    <div class="venda-grid">
+      <div class="painel leitura">
+        <!-- Quadrado de leitura: a câmera abre aqui dentro -->
+        <div class="quadrado" id="quadradoCamera">
+          <div id="leitorPagina"></div>
+          <div class="camera-placeholder" id="cameraPlaceholder">
+            <svg class="ic ic-grande"><use href="#i-qr"/></svg>
+            <h2>Bipar produto</h2>
+            <p>Abra a câmera e aponte para o QR Code ou o código de barras do produto. Ele aparece aqui embaixo, com o valor, e já entra na venda.</p>
+            <button class="btn primario" id="btnAbrirCamera" type="button">
+              <svg class="ic"><use href="#i-camera"/></svg>Abrir câmera
+            </button>
+          </div>
+          <div class="moldura" id="molduraCamera" hidden></div>
+          <button class="btn-fechar-camera" id="btnFecharCamera" type="button" hidden>Fechar câmera</button>
+        </div>
+
+        <!-- Produto bipado: nome e valor bem grandes -->
+        <div class="produto-lido vazio-lido" id="produtoLido">
+          Nenhum produto bipado ainda.<br>O produto e o valor dele aparecem neste espaço.
+        </div>
+
+        <div class="acoes-leitura">
+          <button class="btn primario" id="btnPasta" type="button">
+            <svg class="ic"><use href="#i-pasta"/></svg>Pasta de produtos
+            <span class="contador" id="contadorPasta">0</span>
+          </button>
+          <button class="btn" id="btnAvulso" type="button" title="Vender item sem cadastro">
+            <svg class="ic"><use href="#i-mais"/></svg>Item avulso
+          </button>
+        </div>
+
+        <label class="campo-busca campo-manual">
+          <svg class="ic"><use href="#i-barras"/></svg>
+          <input id="buscaInput" type="text" inputmode="search" autocomplete="off"
+            placeholder="Ou digite o código / nome e aperte Enter">
+        </label>
+        <p class="dica-leitura">Os produtos ficam guardados na pasta, em lista, um embaixo do outro — toque na pasta para abrir. Leitor de código de barras de caixa também funciona no campo acima. Atalhos: <b>F2</b> campo do código, <b>F4</b> pagar, <b>Esc</b> fechar janela.</p>
+      </div>
+
+      <aside class="painel carrinho" id="carrinho" aria-label="Venda atual">
+        <div class="carrinho-cabeca">
+          <svg class="ic"><use href="#i-carrinho"/></svg>
+          <h2>Venda atual</h2>
+          <span class="venda-num mono" id="vendaNum">Nº 0001</span>
+        </div>
+        <div class="cliente-linha">
+          <input id="clienteInput" type="text" placeholder="Nome do cliente (opcional)" autocomplete="off">
+        </div>
+        <div class="itens" id="cartItens"></div>
+        <div class="carrinho-vazio" id="cartVazio">
+          Nenhum item bipado ainda.<br>Bipe o QR Code no quadrado, abra a pasta de produtos ou use o item avulso.
+        </div>
+        <div class="ajustes">
+          <div>
+            <label for="descontoValor">Desconto</label>
+            <div class="ajuste-linha">
+              <select id="descontoTipo" aria-label="Tipo de desconto">
+                <option value="reais">R$</option>
+                <option value="porcento">%</option>
+              </select>
+              <input id="descontoValor" type="text" inputmode="decimal" placeholder="0,00">
+            </div>
+          </div>
+          <div>
+            <label for="acrescimoValor">Acréscimo / taxa (R$)</label>
+            <input id="acrescimoValor" type="text" inputmode="decimal" placeholder="0,00">
+          </div>
+        </div>
+        <div class="totais">
+          <div class="linha"><span id="itensInfo">0 itens</span><span id="subtotalEl">R$ 0,00</span></div>
+          <div class="linha desconto" id="descontoLinha" hidden><span>Desconto</span><span id="descontoEl">− R$ 0,00</span></div>
+          <div class="linha" id="acrescimoLinha" hidden><span>Acréscimo</span><span id="acrescimoEl">+ R$ 0,00</span></div>
+          <div class="total"><span>TOTAL</span><span id="totalEl">R$ 0,00</span></div>
+        </div>
+        <div class="carrinho-acoes">
+          <button class="btn perigo" id="btnLimpar" type="button"><svg class="ic"><use href="#i-lixeira"/></svg>Cancelar venda</button>
+          <button class="btn" id="btnSuspender" type="button"><svg class="ic"><use href="#i-pausa"/></svg>Guardar venda</button>
+          <button class="btn-pagar" id="btnPagar" type="button" disabled><svg class="ic"><use href="#i-dinheiro"/></svg>Receber pagamento</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= PRODUTOS ================= -->
+  <section class="view" id="view-produtos">
+    <div class="painel">
+      <div class="barra-ferramentas">
+        <label class="campo-busca">
+          <svg class="ic"><use href="#i-busca"/></svg>
+          <input id="buscaProdutos" type="text" inputmode="search" autocomplete="off" placeholder="Buscar produto pelo nome, código ou ID">
+        </label>
+        <select id="ordenarProdutos" aria-label="Ordenar produtos">
+          <option value="nome">Ordenar: nome</option>
+          <option value="preco-menor">Preço: menor primeiro</option>
+          <option value="preco-maior">Preço: maior primeiro</option>
+          <option value="linha">Ordem da planilha</option>
+        </select>
+        <button class="btn primario" id="btnNovoProduto" type="button"><svg class="ic"><use href="#i-mais"/></svg>Cadastrar produto</button>
+      </div>
+      <p class="nota" id="totalProdutosInfo">Produtos da planilha: imagem na coluna A, nome na B, preço na C, código de barras na D e ID único na E, da linha 10 para baixo.</p>
+      <div class="lista-produtos" id="gradeProdutos"></div>
+      <div class="vazio" id="produtosVazia" hidden>
+        <h3>Nenhum produto encontrado</h3>
+        <p>Cadastre um produto novo: ele é enviado para a planilha com um ID único, sem repetir nenhum ID que já existe.</p>
+        <div class="linha-botoes">
+          <button class="btn primario" type="button" data-acao="cadastrar"><svg class="ic"><use href="#i-mais"/></svg>Cadastrar produto</button>
+          <button class="btn" type="button" data-acao="codigo"><svg class="ic"><use href="#i-codigo"/></svg>Ver código do Apps Script</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VENDAS ================= -->
+  <section class="view" id="view-vendas">
+    <div class="stats">
+      <div class="stat"><small>Vendas nesta sessão</small><strong id="statVendas">0</strong></div>
+      <div class="stat"><small>Total vendido</small><strong id="statTotal">R$ 0,00</strong></div>
+      <div class="stat"><small>Ticket médio</small><strong id="statTicket">R$ 0,00</strong></div>
+      <div class="stat"><small>Itens vendidos</small><strong id="statItens">0</strong></div>
+    </div>
+    <div class="painel" style="margin-bottom:16px">
+      <div class="secao-titulo">
+        <svg class="ic"><use href="#i-pausa"/></svg><h2>Vendas guardadas</h2>
+      </div>
+      <p class="nota">Venda guardada fica esperando aqui enquanto você atende outro cliente. Toque em retomar para voltar com ela para o caixa.</p>
+      <div class="lista" id="listaSuspensas"></div>
+      <div class="vazio" id="suspensasVazia" style="padding:22px"><p style="margin:0">Nenhuma venda guardada.</p></div>
+    </div>
+    <div class="painel">
+      <div class="secao-titulo">
+        <svg class="ic"><use href="#i-historico"/></svg><h2>Histórico de vendas</h2>
+        <button class="btn" id="btnExportar" type="button"><svg class="ic"><use href="#i-baixar"/></svg>Exportar CSV</button>
+      </div>
+      <p class="nota">O histórico fica neste aparelho e nesta sessão. Exporte o CSV para guardar as vendas fora daqui.</p>
+      <div class="lista" id="listaVendas"></div>
+      <div class="vazio" id="vendasVazia" style="padding:26px"><p style="margin:0">Nenhuma venda finalizada ainda nesta sessão.</p></div>
+    </div>
+  </section>
+</main>
+
+<div class="barra-movel" id="barraMovel">
+  <div class="info">
+    <small id="mobileItens">0 itens na venda</small>
+    <strong id="mobileTotal">R$ 0,00</strong>
+  </div>
+  <button id="btnPagarMobile" type="button" disabled>Receber</button>
+</div>
+
+<!-- ================= MODAL PASTA DE PRODUTOS ================= -->
+<div class="modal" id="modalPasta" role="dialog" aria-modal="true" aria-labelledby="pastaTitulo">
+  <div class="modal-caixa larga">
+    <div class="modal-cabeca">
+      <svg class="ic"><use href="#i-pasta"/></svg>
+      <h2 id="pastaTitulo">Pasta de produtos</h2>
+      <button class="fechar" type="button" data-fechar aria-label="Fechar pasta"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="pasta-busca">
+      <label class="campo-busca">
+        <svg class="ic"><use href="#i-busca"/></svg>
+        <input id="buscaPasta" type="text" inputmode="search" autocomplete="off" placeholder="Buscar na pasta pelo nome ou código">
+      </label>
+    </div>
+    <p class="pasta-nota">Toque num produto da lista para ele entrar na venda. Pode tocar várias vezes para aumentar a quantidade.</p>
+    <div class="lista-produtos" id="listaPasta"></div>
+    <div class="vazio" id="vendaVazia" hidden>
+      <h3 id="vendaVaziaTitulo">Nenhum produto ainda</h3>
+      <p id="vendaVaziaTexto">Os produtos vêm da sua planilha, da linha 10 para baixo. Cadastre o primeiro produto ou confira o código do Apps Script.</p>
+      <div class="linha-botoes">
+        <button class="btn primario" type="button" data-acao="cadastrar"><svg class="ic"><use href="#i-mais"/></svg>Cadastrar produto</button>
+        <button class="btn" type="button" data-acao="codigo"><svg class="ic"><use href="#i-codigo"/></svg>Ver código do Apps Script</button>
+        <button class="btn" type="button" data-acao="sincronizar"><svg class="ic"><use href="#i-sync"/></svg>Tentar sincronizar</button>
+      </div>
+    </div>
+    <div class="modal-corpo" style="padding-top:6px">
+      <button class="btn primario btn-grande" type="button" data-fechar style="width:100%">Fechar pasta e voltar ao caixa</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL PRODUTO ================= -->
+<div class="modal" id="modalProduto" role="dialog" aria-modal="true" aria-labelledby="formTitulo">
+  <div class="modal-caixa">
+    <div class="modal-cabeca">
+      <h2 id="formTitulo">Cadastrar produto</h2>
+      <button class="fechar" type="button" data-fechar aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-corpo">
+      <div class="erro-form" id="formErro"></div>
+      <div class="previa-foto" id="previaFoto">A foto do produto aparece aqui</div>
+      <div class="campo">
+        <label for="fImagem">Link da imagem <small>(coluna A da planilha)</small></label>
+        <input id="fImagem" type="url" placeholder="Cole o link da imagem ou do Google Drive" autocomplete="off">
+      </div>
+      <div class="campo">
+        <label for="fNome">Nome do produto <small>(coluna B)</small></label>
+        <input id="fNome" type="text" placeholder="Ex.: Coca-Cola lata 350ml" autocomplete="off">
+      </div>
+      <div class="duas-colunas">
+        <div class="campo">
+          <label for="fPreco">Preço (R$) <small>(coluna C)</small></label>
+          <input id="fPreco" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="fId">ID único <small>(coluna E)</small></label>
+          <input id="fId" type="text" readonly class="mono" title="Gerado pelo sistema, sem repetir ID existente">
+        </div>
+      </div>
+      <div class="campo">
+        <label for="fCodigo">Código de barras <small>(coluna D)</small></label>
+        <div class="com-botao">
+          <input id="fCodigo" type="text" inputmode="numeric" placeholder="7890000000000" autocomplete="off" class="mono">
+          <button class="btn" id="btnBiparCodigo" type="button"><svg class="ic"><use href="#i-camera"/></svg>Bipar</button>
+        </div>
+      </div>
+      <div class="modal-botoes">
+        <button class="btn btn-grande" type="button" data-fechar>Voltar</button>
+        <button class="btn primario btn-grande" id="btnSalvarProduto" type="button"><svg class="ic"><use href="#i-check"/></svg>Salvar na planilha</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL SCANNER ================= -->
+<div class="modal" id="modalScanner" role="dialog" aria-modal="true" aria-labelledby="scannerTitulo">
+  <div class="modal-caixa">
+    <div class="modal-cabeca">
+      <h2 id="scannerTitulo">Bipar com a câmera</h2>
+      <button class="fechar" type="button" data-fechar aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-corpo">
+      <div id="leitorCamera"></div>
+      <div class="scanner-msg" id="scannerMsg">Aponte a câmera para o código de barras do produto.</div>
+      <div class="modal-botoes" style="margin-top:14px">
+        <button class="btn btn-grande" type="button" data-fechar>Fechar câmera</button>
+        <button class="btn primario btn-grande" id="btnCadastrarCodigo" type="button" hidden><svg class="ic"><use href="#i-mais"/></svg>Cadastrar este código</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL ITEM AVULSO ================= -->
+<div class="modal" id="modalAvulso" role="dialog" aria-modal="true">
+  <div class="modal-caixa">
+    <div class="modal-cabeca">
+      <h2>Item avulso</h2>
+      <button class="fechar" type="button" data-fechar aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-corpo">
+      <p class="nota" style="padding:0 0 14px">Para vender algo que não está cadastrado na planilha, sem precisar cadastrar agora.</p>
+      <div class="campo">
+        <label for="aNome">Nome do item</label>
+        <input id="aNome" type="text" placeholder="Ex.: Pão francês" autocomplete="off">
+      </div>
+      <div class="duas-colunas">
+        <div class="campo">
+          <label for="aPreco">Preço (R$)</label>
+          <input id="aPreco" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="aQtd">Quantidade</label>
+          <input id="aQtd" type="text" inputmode="decimal" value="1" autocomplete="off">
+        </div>
+      </div>
+      <div class="modal-botoes">
+        <button class="btn btn-grande" type="button" data-fechar>Voltar</button>
+        <button class="btn primario btn-grande" id="btnAdicionarAvulso" type="button"><svg class="ic"><use href="#i-mais"/></svg>Adicionar à venda</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL PAGAMENTO ================= -->
+<div class="modal" id="modalPagamento" role="dialog" aria-modal="true">
+  <div class="modal-caixa">
+    <div class="modal-cabeca">
+      <h2>Receber pagamento</h2>
+      <button class="fechar" type="button" data-fechar aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-corpo">
+      <div class="total-pagar"><small>Total a receber</small><strong id="pagarTotal">R$ 0,00</strong></div>
+      <div class="formas" id="formas">
+        <button class="forma selecionada" type="button" data-forma="Dinheiro"><svg class="ic"><use href="#i-dinheiro"/></svg>Dinheiro</button>
+        <button class="forma" type="button" data-forma="Pix"><svg class="ic"><use href="#i-pix"/></svg>Pix</button>
+        <button class="forma" type="button" data-forma="Cartão de crédito"><svg class="ic"><use href="#i-cartao"/></svg>Crédito</button>
+        <button class="forma" type="button" data-forma="Cartão de débito"><svg class="ic"><use href="#i-cartao"/></svg>Débito</button>
+        <button class="forma" type="button" data-forma="Fiado"><svg class="ic"><use href="#i-caderno"/></svg>Fiado</button>
+      </div>
+      <div id="blocoDinheiro">
+        <div class="campo" style="margin-bottom:0">
+          <label for="recebidoInput">Valor recebido do cliente (R$)</label>
+          <input id="recebidoInput" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off">
+        </div>
+        <div class="notas" id="notasRapidas">
+          <button type="button" data-nota="exato">Valor exato</button>
+          <button type="button" data-nota="5">R$ 5</button>
+          <button type="button" data-nota="10">R$ 10</button>
+          <button type="button" data-nota="20">R$ 20</button>
+          <button type="button" data-nota="50">R$ 50</button>
+          <button type="button" data-nota="100">R$ 100</button>
+          <button type="button" data-nota="200">R$ 200</button>
+        </div>
+        <div class="troco-caixa" id="trocoCaixa"><span id="trocoRotulo">Troco</span><strong id="trocoEl">R$ 0,00</strong></div>
+      </div>
+      <div class="erro-form" id="pagErro"></div>
+      <div class="modal-botoes">
+        <button class="btn btn-grande" type="button" data-fechar>Voltar</button>
+        <button class="btn primario btn-grande" id="btnConfirmarPagamento" type="button"><svg class="ic"><use href="#i-check"/></svg>Finalizar venda</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL CUPOM ================= -->
+<div class="modal" id="modalCupom" role="dialog" aria-modal="true">
+  <div class="modal-caixa">
+    <div class="modal-cabeca">
+      <h2>Cupom da venda</h2>
+      <button class="fechar" type="button" data-fechar aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-corpo">
+      <div class="cupom"><pre id="cupomTexto"></pre></div>
+      <div class="modal-botoes" style="grid-template-columns:1fr 1fr 1fr;margin-top:14px">
+        <button class="btn btn-grande" id="btnCopiarCupom" type="button"><svg class="ic"><use href="#i-copiar"/></svg>Copiar</button>
+        <button class="btn btn-grande" id="btnBaixarCupom" type="button"><svg class="ic"><use href="#i-baixar"/></svg>Baixar</button>
+        <a class="btn primario btn-grande" id="linkWhats" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      </div>
+      <p class="nota" style="padding:12px 0 0">Para imprimir em impressora térmica ou comum, use o imprimir do navegador (Ctrl+P) com este cupom aberto.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL CÓDIGO APPS SCRIPT ================= -->
+<div class="modal" id="modalCodigo" role="dialog" aria-modal="true">
+  <div class="modal-caixa larga">
+    <div class="modal-cabeca">
+      <h2>Código do Apps Script</h2>
+      <button class="fechar" type="button" data-fechar aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-corpo">
+      <div class="aviso">Este sistema já está apontando para o seu endereço do Apps Script. Para ele funcionar, cole o código abaixo no projeto que você criou e publique uma <b>nova versão da mesma implantação</b>, para o endereço continuar o mesmo.</div>
+      <ol class="passos">
+        <li>Abra o projeto do Apps Script e apague tudo que está no <b>Código.gs</b>.</li>
+        <li>Cole o código completo abaixo. Se o projeto <b>não</b> foi criado de dentro da planilha (Extensões → Apps Script), cole o ID da planilha na primeira linha do código: é o trecho do endereço da planilha entre <b>/d/</b> e <b>/edit</b>.</li>
+        <li>Selecione a função <b>prepararPlanilha</b> e clique em <b>Executar</b>. Autorize o acesso. Ela escreve os títulos na linha 9 e deixa os produtos da linha 10 para baixo.</li>
+        <li>Clique em <b>Implantar → Gerenciar implantações</b>, no lápis da implantação que já existe, troque a versão para <b>Nova versão</b> e clique em <b>Implantar</b>. Assim o endereço <b>/exec</b> continua o mesmo.</li>
+        <li>Confira: <b>Executar como: Eu</b> e <b>Quem pode acessar: Qualquer pessoa</b>.</li>
+        <li>Volte aqui e toque em <b>Sincronizar</b>. Depois cadastre um produto de teste e confira se ele apareceu na planilha.</li>
+      </ol>
+      <div class="modal-botoes" style="grid-template-columns:1.4fr 1fr;margin-bottom:14px">
+        <button class="btn primario btn-grande" id="btnCopiarCodigo" type="button"><svg class="ic"><use href="#i-copiar"/></svg>Copiar código completo</button>
+        <button class="btn btn-grande" id="btnCopiarTeste" type="button"><svg class="ic"><use href="#i-copiar"/></svg>Copiar produto de teste</button>
+      </div>
+      <p class="nota" style="padding:0 0 12px">O produto de teste é uma linha pronta para colar na célula <b>A10</b> da planilha (imagem vazia, nome, preço, código de barras e ID). Depois de testar, exclua pela lixeira aqui no sistema.</p>
+      <div class="codigo-caixa"><pre id="codigoPre"></pre></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL CONFIRMAR ================= -->
+<div class="modal" id="modalConfirm" role="dialog" aria-modal="true">
+  <div class="modal-caixa">
+    <div class="modal-cabeca">
+      <h2 id="confirmTitulo">Confirmar</h2>
+      <button class="fechar" type="button" data-fechar aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-corpo">
+      <p id="confirmTexto" style="line-height:1.6;margin:0 0 18px;font-size:15px"></p>
+      <div class="modal-botoes">
+        <button class="btn btn-grande" type="button" data-fechar>Não, voltar</button>
+        <button class="btn perigo btn-grande" id="btnConfirmSim" type="button">Sim, continuar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<!-- ============================================================
+     CÓDIGO DO APPS SCRIPT (texto para copiar e colar no Google)
+     ============================================================ -->
+<script type="text/plain" id="appsScriptCode">// ============================================================
+// PDV PLANILHA - Apps Script
+// Produtos da linha 10 para baixo:
+//   Coluna A = link da imagem
+//   Coluna B = nome do produto
+//   Coluna C = preco
+//   Coluna D = codigo de barras
+//   Coluna E = ID unico
+//
+// Se este projeto NAO foi criado de dentro da planilha
+// (Extensoes > Apps Script), cole o ID da planilha abaixo.
+// O ID e o trecho do endereco da planilha entre /d/ e /edit.
+// Se foi criado de dentro da planilha, deixe vazio.
+// ============================================================
+var PLANILHA_ID = "";
+var LINHA_INICIAL = 10;
+
+function aba_() {
+  if (PLANILHA_ID) {
+    return SpreadsheetApp.openById(PLANILHA_ID).getSheets()[0];
+  }
+  var planilha = SpreadsheetApp.getActiveSpreadsheet();
+  if (!planilha) {
+    throw new Error("Cole o ID da planilha na primeira linha do codigo (PLANILHA_ID).");
+  }
+  return planilha.getSheets()[0];
+}
+
+// Execute esta funcao uma vez: escreve os titulos na linha 9
+// e formata codigo de barras e ID como texto (guarda o zero
+// na frente do codigo).
+function prepararPlanilha() {
+  var aba = aba_();
+  aba.getRange(9, 1, 1, 5).setValues([["Imagem", "Nome", "Preco", "Codigo de barras", "ID"]]);
+  aba.getRange(9, 1, 1, 5).setFontWeight("bold");
+  aba.getRange(LINHA_INICIAL, 4, 1000, 2).setNumberFormat("@");
+  aba.setColumnWidth(1, 220);
+  aba.setColumnWidth(2, 260);
+  aba.setColumnWidth(3, 90);
+  aba.setColumnWidth(4, 170);
+  aba.setColumnWidth(5, 150);
+}
+
+function lerProdutos_() {
+  var aba = aba_();
+  var ultimaLinha = aba.getLastRow();
+  var produtos = [];
+  if (ultimaLinha < LINHA_INICIAL) return produtos;
+  var valores = aba.getRange(LINHA_INICIAL, 1, ultimaLinha - LINHA_INICIAL + 1, 5).getValues();
+  for (var i = 0; i < valores.length; i++) {
+    var linha = valores[i];
+    var nome = String(linha[1] || "").trim();
+    var id = String(linha[4] || "").trim();
+    if (!nome && !id) continue; // linha em branco = produto excluido
+    produtos.push({
+      linha: LINHA_INICIAL + i,
+      imagem: String(linha[0] || "").trim(),
+      nome: nome,
+      preco: Number(linha[2]) || 0,
+      codigoBarras: String(linha[3] || "").trim(),
+      id: id
+    });
+  }
+  return produtos;
+}
+
+function responder_(objeto) {
+  return ContentService
+    .createTextOutput(JSON.stringify(objeto))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function gerarIdUnico_(produtos) {
+  var existentes = {};
+  produtos.forEach(function (p) { existentes[p.id] = true; });
+  var id;
+  do {
+    id = "P" + Date.now().toString(36).toUpperCase() +
+         Math.floor(Math.random() * 1296).toString(36).toUpperCase();
+  } while (existentes[id]);
+  return id;
+}
+
+function gravarLinha_(aba, numeroLinha, dados) {
+  // Codigo de barras e ID como texto, para nao perder zero na frente
+  aba.getRange(numeroLinha, 4, 1, 2).setNumberFormat("@");
+  aba.getRange(numeroLinha, 1, 1, 5).setValues([[
+    dados.imagem || "",
+    dados.nome || "",
+    Number(dados.preco) || 0,
+    String(dados.codigoBarras || ""),
+    String(dados.id || "")
+  ]]);
+}
+
+function acharLinhaPorId_(aba, id) {
+  var ultimaLinha = Math.max(aba.getLastRow(), LINHA_INICIAL);
+  var ids = aba.getRange(LINHA_INICIAL, 5, ultimaLinha - LINHA_INICIAL + 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (String(ids[i][0] || "").trim() === String(id).trim()) {
+      return LINHA_INICIAL + i;
+    }
+  }
+  return -1;
+}
+
+function primeiraLinhaVazia_(aba) {
+  var ultimaLinha = Math.max(aba.getLastRow(), LINHA_INICIAL - 1);
+  if (ultimaLinha < LINHA_INICIAL) return LINHA_INICIAL;
+  var valores = aba.getRange(LINHA_INICIAL, 1, ultimaLinha - LINHA_INICIAL + 1, 5).getValues();
+  for (var i = 0; i < valores.length; i++) {
+    var vazia = valores[i].every(function (celula) {
+      return String(celula || "").trim() === "";
+    });
+    if (vazia) return LINHA_INICIAL + i; // reaproveita linha de produto excluido
+  }
+  return ultimaLinha + 1;
+}
+
+function doGet() {
+  try {
+    return responder_({ ok: true, produtos: lerProdutos_() });
+  } catch (erro) {
+    return responder_({ ok: false, erro: String(erro.message || erro) });
+  }
+}
+
+function doPost(e) {
+  var trava = LockService.getScriptLock();
+  trava.waitLock(20000);
+  try {
+    var dados = JSON.parse(e.postData.contents || "{}");
+    var aba = aba_();
+
+    if (dados.acao === "cadastrar") {
+      var produtos = lerProdutos_();
+      var id = String(dados.id || "").trim();
+      var idJaExiste = produtos.some(function (p) { return p.id === id; });
+      if (!id || idJaExiste) id = gerarIdUnico_(produtos); // nunca repete ID
+      dados.id = id;
+      gravarLinha_(aba, primeiraLinhaVazia_(aba), dados);
+      return responder_({ ok: true, id: id, produtos: lerProdutos_() });
+    }
+
+    if (dados.acao === "editar") {
+      var linhaEditar = acharLinhaPorId_(aba, dados.id);
+      if (linhaEditar < 0) {
+        return responder_({ ok: false, erro: "Produto nao encontrado na planilha (ID " + dados.id + ")." });
+      }
+      gravarLinha_(aba, linhaEditar, dados);
+      return responder_({ ok: true, id: dados.id, produtos: lerProdutos_() });
+    }
+
+    if (dados.acao === "excluir") {
+      var linhaExcluir = acharLinhaPorId_(aba, dados.id);
+      if (linhaExcluir < 0) {
+        return responder_({ ok: false, erro: "Produto nao encontrado na planilha (ID " + dados.id + ")." });
+      }
+      // Envia a linha toda em branco: apaga o produto da planilha
+      aba.getRange(linhaExcluir, 1, 1, 5).setValues([["", "", "", "", ""]]);
+      return responder_({ ok: true, id: dados.id, produtos: lerProdutos_() });
+    }
+
+    return responder_({ ok: false, erro: "Acao desconhecida: " + dados.acao });
+  } catch (erro) {
+    return responder_({ ok: false, erro: String(erro.message || erro) });
+  } finally {
+    trava.releaseLock();
+  }
+}
+</script>
+
+<script>
+/* ============================================================
+   PDV PLANILHA
+   Fonte principal: Apps Script (leitura e escrita).
+   Leitura reserva: CSV publicado da planilha (linha 10+, A-E).
+   ============================================================ */
+var URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxlvHAfG75f1gOHDbTayQ6ydIad0CtLf8DJtEtSX9tk-mdhucg3I5NDQarTeYuAEXsF/exec";
+var URL_CSV_RESERVA = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4cv4Z2pWv_rB0OO4YtDEfE9pYQOtRu5th9zhxRBnk2GrSY8fCIi50OzEgCexBRjxTgvA0oL_bLKCE/pub?output=csv";
+
+var produtos = [];
+var carrinho = [];        // {chave,id,nome,preco,imagem,codigoBarras,qtd}
+var vendas = [];          // historico desta sessao
+var suspensas = [];       // vendas guardadas
+var proximoNumero = 1;
+var formaPagamento = "Dinheiro";
+var somLigado = true;
+var editandoId = null;    // null = cadastrando
+var scannerDestino = "venda"; // "venda" ou "formulario"
+var leitor = null;
+var ultimoBip = { codigo: "", hora: 0 };
+var codigoNaoEncontrado = "";
+var vendaCupomAtual = null;
+var confirmCallback = null;
+var fonteDados = "";
+
+function $(id) { return document.getElementById(id); }
+function dinheiro(v) {
+  return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+function numeroBR(texto) {
+  if (typeof texto === "number") return texto;
+  var t = String(texto || "").replace(/[R$\s]/g, "");
+  if (!t) return 0;
+  if (t.indexOf(",") >= 0) t = t.replace(/\./g, "").replace(",", ".");
+  var n = parseFloat(t);
+  return isNaN(n) ? 0 : n;
+}
+function escapar(t) {
+  return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function normalizarTexto(t) {
+  return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function urlImagem(url) {
+  var u = String(url || "").trim();
+  if (!u) return "";
+  var m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/) ||
+          u.match(/drive\.google\.com\/open\?id=([\w-]+)/) ||
+          u.match(/[?&]id=([\w-]+)/);
+  if (u.indexOf("drive.google.com") >= 0 && m) {
+    return "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w500";
+  }
+  return u;
+}
+function gerarIdUnico() {
+  var ids = {};
+  produtos.forEach(function (p) { ids[p.id] = true; });
+  var id;
+  do {
+    id = "P" + Date.now().toString(36).toUpperCase() +
+         Math.floor(Math.random() * 46656).toString(36).toUpperCase();
+  } while (ids[id]);
+  return id;
+}
+
+/* ---------- som do bip ---------- */
+var audioCtx = null;
+function bip(erro) {
+  if (!somLigado) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var osc = audioCtx.createOscillator(), ganho = audioCtx.createGain();
+    osc.frequency.value = erro ? 220 : 1046;
+    ganho.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    ganho.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (erro ? 0.25 : 0.1));
+    osc.connect(ganho); ganho.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + (erro ? 0.25 : 0.1));
+  } catch (e) {}
+}
+
+/* ---------- avisos ---------- */
+function toast(msg, erro) {
+  var caixa = document.createElement("div");
+  caixa.className = "toast" + (erro ? " erro" : "");
+  caixa.innerHTML = '<svg class="ic"><use href="#' + (erro ? "i-alerta" : "i-check") + '"/></svg><span>' + escapar(msg) + "</span>";
+  $("toasts").appendChild(caixa);
+  setTimeout(function () { caixa.remove(); }, erro ? 5200 : 3200);
+}
+
+/* ---------- modais ---------- */
+function abrirModal(id) { $(id).classList.add("aberto"); }
+function fecharModal(modal) {
+  modal.classList.remove("aberto");
+  if (modal.id === "modalScanner") pararScanner();
+}
+document.querySelectorAll(".modal").forEach(function (modal) {
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal || e.target.closest("[data-fechar]")) fecharModal(modal);
+  });
+});
+function confirmar(titulo, texto, callback) {
+  $("confirmTitulo").textContent = titulo;
+  $("confirmTexto").textContent = texto;
+  confirmCallback = callback;
+  abrirModal("modalConfirm");
+}
+$("btnConfirmSim").addEventListener("click", function () {
+  fecharModal($("modalConfirm"));
+  if (confirmCallback) confirmCallback();
+  confirmCallback = null;
+});
+
+/* ---------- status / sincronizacao ---------- */
+function definirStatus(tipo, texto) {
+  var box = $("statusBox");
+  box.className = "status" + (tipo ? " " + tipo : "");
+  $("statusText").textContent = texto;
+}
+function normalizarProduto(p, indice) {
+  if (Array.isArray(p)) {
+    return { linha: 10 + indice, imagem: p[0] || "", nome: p[1] || "", preco: numeroBR(p[2]), codigoBarras: String(p[3] || ""), id: String(p[4] || "") };
+  }
+  return {
+    linha: p.linha || (10 + indice),
+    imagem: p.imagem || "",
+    nome: p.nome || "",
+    preco: numeroBR(p.preco),
+    codigoBarras: String(p.codigoBarras || p.codigo || ""),
+    id: String(p.id || "")
+  };
+}
+function aplicarProdutos(lista, fonte) {
+  produtos = (lista || []).map(normalizarProduto).filter(function (p) { return p.nome || p.id; });
+  fonteDados = fonte;
+  $("contadorProdutos").textContent = produtos.length;
+  $("contadorPasta").textContent = produtos.length;
+  $("lastSync").textContent = "· " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  renderizarCatalogo();
+  renderizarProdutos();
+}
+function buscarComTempo(url, opcoes, ms) {
+  var controle = new AbortController();
+  var relogio = setTimeout(function () { controle.abort(); }, ms || 15000);
+  opcoes = opcoes || {};
+  opcoes.signal = controle.signal;
+  return fetch(url, opcoes).then(function (r) { clearTimeout(relogio); return r; },
+    function (e) { clearTimeout(relogio); throw e; });
+}
+function lerCsvReserva() {
+  return buscarComTempo(URL_CSV_RESERVA).then(function (r) {
+    if (!r.ok) throw new Error("CSV respondeu " + r.status);
+    return r.text();
+  }).then(function (texto) {
+    var linhas = analisarCsv(texto);
+    var lista = [];
+    for (var i = 9; i < linhas.length; i++) { // linha 10 para baixo
+      var c = linhas[i];
+      if (!c || (!String(c[1] || "").trim() && !String(c[4] || "").trim())) continue;
+      lista.push({ linha: i + 1, imagem: c[0] || "", nome: c[1] || "", preco: numeroBR(c[2]), codigoBarras: c[3] || "", id: c[4] || "" });
+    }
+    return lista;
+  });
+}
+function analisarCsv(texto) {
+  var linhas = [], linha = [], campo = "", aspas = false;
+  for (var i = 0; i < texto.length; i++) {
+    var ch = texto[i];
+    if (aspas) {
+      if (ch === '"') {
+        if (texto[i + 1] === '"') { campo += '"'; i++; } else aspas = false;
+      } else campo += ch;
+    } else if (ch === '"') aspas = true;
+    else if (ch === ",") { linha.push(campo); campo = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && texto[i + 1] === "\n") i++;
+      linha.push(campo); campo = ""; linhas.push(linha); linha = [];
+    } else campo += ch;
+  }
+  if (campo || linha.length) { linha.push(campo); linhas.push(linha); }
+  return linhas;
+}
+var sincronizando = false;
+function sincronizar(mostrarAviso) {
+  if (sincronizando) return Promise.resolve();
+  sincronizando = true;
+  $("iconeSync").classList.add("girando");
+  definirStatus("", "Sincronizando com a planilha…");
+  return buscarComTempo(URL_APPS_SCRIPT + "?acao=listar")
+    .then(function (r) { return r.text(); })
+    .then(function (texto) {
+      var dados = JSON.parse(texto); // se o Apps Script ainda nao tem o codigo, vem HTML e cai no catch
+      if (!dados || dados.ok !== true || !Array.isArray(dados.produtos)) {
+        throw new Error((dados && dados.erro) || "Resposta inesperada do Apps Script");
+      }
+      aplicarProdutos(dados.produtos, "Apps Script");
+      definirStatus("ok", "Planilha conectada · " + produtos.length + " produto(s)");
+      if (mostrarAviso) toast("Produtos atualizados da planilha: " + produtos.length + ".");
+    })
+    .catch(function () {
+      return lerCsvReserva().then(function (lista) {
+        aplicarProdutos(lista, "CSV reserva");
+        definirStatus("", "Apps Script ainda não respondeu · lendo CSV reserva (" + lista.length + " produto(s))");
+        if (mostrarAviso) toast("O Apps Script ainda não respondeu. Cole o código nele e publique nova versão. Lendo pelo CSV reserva por enquanto.", true);
+      }).catch(function () {
+        definirStatus("erro", "Sem conexão com a planilha");
+        if (mostrarAviso) toast("Não consegui ler a planilha. Confira a internet e o código do Apps Script.", true);
+      });
+    })
+    .then(function () {
+      sincronizando = false;
+      $("iconeSync").classList.remove("girando");
+    });
+}
+function enviarParaPlanilha(dados) {
+  return buscarComTempo(URL_APPS_SCRIPT, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(dados)
+  }, 25000).then(function (r) { return r.text(); }).then(function (texto) {
+    var resposta;
+    try { resposta = JSON.parse(texto); } catch (e) {
+      throw new Error("O Apps Script ainda não está respondendo com o código novo. Cole o código, publique nova versão da mesma implantação e tente de novo.");
+    }
+    if (!resposta || resposta.ok !== true) {
+      throw new Error((resposta && resposta.erro) || "A planilha recusou o envio.");
+    }
+    if (Array.isArray(resposta.produtos)) {
+      aplicarProdutos(resposta.produtos, "Apps Script");
+      definirStatus("ok", "Planilha conectada · " + produtos.length + " produto(s)");
+    }
+    return resposta;
+  });
+}
+</script>
+<script>
+/* ---------- catalogo e lista de produtos ---------- */
+function fotoHtml(p) {
+  var img = urlImagem(p.imagem);
+  if (img) return '<img src="' + escapar(img) + '" alt="' + escapar(p.nome) + '" loading="lazy" onerror="this.remove()">';
+  return '<span class="inicial">' + escapar((p.nome || "?").trim().charAt(0).toUpperCase() || "?") + "</span>";
+}
+function filtrarProdutos(termo) {
+  var t = normalizarTexto(termo).trim();
+  if (!t) return produtos.slice();
+  return produtos.filter(function (p) {
+    return normalizarTexto(p.nome).indexOf(t) >= 0 ||
+           String(p.codigoBarras).indexOf(t) >= 0 ||
+           normalizarTexto(p.id).indexOf(t) >= 0;
+  });
+}
+function renderizarCatalogo() {
+  // Pasta de produtos: lista, um embaixo do outro
+  var lista = filtrarProdutos($("buscaPasta").value);
+  $("listaPasta").innerHTML = lista.map(function (p) {
+    return '<button type="button" class="linha-produto" data-adicionar="' + escapar(p.id) + '" title="Adicionar à venda">' +
+      '<span class="mini">' + fotoHtml(p) + "</span>" +
+      '<span class="info"><span class="nome">' + escapar(p.nome) + "</span>" +
+      '<span class="codigo mono">' + escapar(p.codigoBarras || "sem código") + "</span></span>" +
+      '<span class="preco-linha">' + dinheiro(p.preco) + "</span>" +
+      '<span class="add-circulo"><svg class="ic"><use href="#i-mais"/></svg></span></button>';
+  }).join("");
+  var vazio = lista.length === 0;
+  $("vendaVazia").hidden = !vazio;
+  if (vazio && produtos.length > 0) {
+    $("vendaVaziaTitulo").textContent = "Nada encontrado para essa busca";
+    $("vendaVaziaTexto").textContent = "Confira o nome ou o código digitado, ou cadastre este produto na planilha.";
+  } else if (vazio) {
+    $("vendaVaziaTitulo").textContent = "Nenhum produto ainda";
+    $("vendaVaziaTexto").textContent = "Os produtos vêm da sua planilha, da linha 10 para baixo. Cadastre o primeiro produto ou confira o código do Apps Script.";
+  }
+}
+function renderizarProdutos() {
+  var lista = filtrarProdutos($("buscaProdutos").value);
+  var ordem = $("ordenarProdutos").value;
+  lista.sort(function (a, b) {
+    if (ordem === "preco-menor") return a.preco - b.preco;
+    if (ordem === "preco-maior") return b.preco - a.preco;
+    if (ordem === "linha") return (a.linha || 0) - (b.linha || 0);
+    return a.nome.localeCompare(b.nome, "pt-BR");
+  });
+  $("gradeProdutos").innerHTML = lista.map(function (p) {
+    return '<div class="linha-produto"><div class="mini">' + fotoHtml(p) + "</div>" +
+      '<div class="info"><div class="nome">' + escapar(p.nome) + "</div>" +
+      '<div class="codigo mono">' + escapar(p.codigoBarras || "sem código") + " · ID " + escapar(p.id) + "</div></div>" +
+      '<div class="preco-linha">' + dinheiro(p.preco) + "</div>" +
+      '<div class="acoes">' +
+      '<button type="button" class="icone-btn adicionar" data-adicionar="' + escapar(p.id) + '"><svg class="ic"><use href="#i-mais"/></svg>Vender</button>' +
+      '<button type="button" class="icone-btn" data-editar="' + escapar(p.id) + '" title="Editar produto" aria-label="Editar ' + escapar(p.nome) + '"><svg class="ic"><use href="#i-lapis"/></svg></button>' +
+      '<button type="button" class="icone-btn excluir" data-excluir="' + escapar(p.id) + '" title="Excluir da planilha" aria-label="Excluir ' + escapar(p.nome) + '"><svg class="ic"><use href="#i-lixeira"/></svg></button>' +
+      "</div></div>";
+  }).join("");
+  $("produtosVazia").hidden = lista.length > 0;
+  $("totalProdutosInfo").textContent = produtos.length === 0
+    ? "Nenhum produto na planilha ainda. Cadastre o primeiro: imagem na coluna A, nome na B, preço na C, código de barras na D e ID único na E, da linha 10 para baixo."
+    : produtos.length + " produto(s) na planilha" + (fonteDados ? " · fonte: " + fonteDados : "") + ". Lápis edita, lixeira apaga a linha do produto na planilha.";
+}
+document.addEventListener("click", function (e) {
+  var alvo;
+  if ((alvo = e.target.closest("[data-adicionar]"))) {
+    var p = produtos.find(function (x) { return x.id === alvo.dataset.adicionar; });
+    if (p) adicionarProduto(p);
+  } else if ((alvo = e.target.closest("[data-editar]"))) {
+    abrirFormulario(alvo.dataset.editar);
+  } else if ((alvo = e.target.closest("[data-excluir]"))) {
+    excluirProduto(alvo.dataset.excluir);
+  } else if ((alvo = e.target.closest("[data-acao]"))) {
+    if (alvo.dataset.acao === "cadastrar") abrirFormulario(null);
+    if (alvo.dataset.acao === "codigo") abrirModal("modalCodigo");
+    if (alvo.dataset.acao === "sincronizar") sincronizar(true);
+  }
+});
+
+/* ---------- carrinho ---------- */
+function adicionarProduto(p, qtd) {
+  adicionarItem({ chave: "id:" + p.id, id: p.id, nome: p.nome, preco: p.preco, imagem: p.imagem, codigoBarras: p.codigoBarras }, qtd || 1);
+  mostrarProdutoLido(p);
+}
+/* Mostra bem grande, embaixo do quadrado, o produto bipado e o valor */
+function mostrarProdutoLido(p, codigoNaoAchado) {
+  var caixa = $("produtoLido");
+  if (!p) {
+    caixa.className = "produto-lido nao-encontrado";
+    caixa.innerHTML =
+      '<div class="info"><div class="rotulo">Não encontrado</div>' +
+      '<div class="nome">Código ' + escapar(codigoNaoAchado) + ' não está na planilha</div>' +
+      '<div class="codigo">Confira o código ou cadastre este produto agora.</div></div>' +
+      '<button type="button" class="btn primario" id="btnCadastrarLido"><svg class="ic"><use href="#i-mais"/></svg>Cadastrar</button>';
+    $("btnCadastrarLido").addEventListener("click", function () {
+      fecharCameraPagina();
+      abrirFormulario(null, codigoNaoAchado);
+    });
+    return;
+  }
+  var noCarrinho = carrinho.find(function (i) { return i.chave === "id:" + p.id; });
+  var qtdNaVenda = noCarrinho ? String(noCarrinho.qtd).replace(".", ",") : "1";
+  caixa.className = "produto-lido";
+  caixa.innerHTML =
+    '<div class="foto-lida">' + fotoHtml(p) + "</div>" +
+    '<div class="info"><div class="rotulo">Produto bipado</div>' +
+    '<div class="nome">' + escapar(p.nome) + "</div>" +
+    '<div class="codigo mono">' + escapar(p.codigoBarras || p.id) + " · na venda: " + qtdNaVenda + "</div></div>" +
+    '<div class="preco">' + dinheiro(p.preco) + "<small>valor do produto</small></div>";
+}
+function adicionarItem(item, qtd) {
+  var existente = carrinho.find(function (i) { return i.chave === item.chave; });
+  if (existente) existente.qtd = Math.round((existente.qtd + qtd) * 1000) / 1000;
+  else { item.qtd = qtd; carrinho.push(item); }
+  bip(false);
+  renderizarCarrinho();
+  toast(item.nome + " entrou na venda.");
+}
+function acharPorCodigo(codigo) {
+  var c = String(codigo || "").trim();
+  if (!c) return null;
+  // QR Code pode vir só com o código, com o ID, ou com texto/link contendo o código
+  var candidatos = [c];
+  var partes = c.split(/[\/=?&#\s]+/).filter(Boolean);
+  if (partes.length) candidatos.push(partes[partes.length - 1]);
+  var soDigitos = c.replace(/\D/g, "");
+  if (soDigitos) candidatos.push(soDigitos);
+  for (var i = 0; i < candidatos.length; i++) {
+    var achado = produtos.find(function (p) { return String(p.codigoBarras).trim() === candidatos[i]; }) ||
+                 produtos.find(function (p) { return p.id === candidatos[i]; });
+    if (achado) return achado;
+  }
+  return produtos.find(function (p) {
+    return (p.codigoBarras && c.indexOf(String(p.codigoBarras).trim()) >= 0) ||
+           (p.id && c.indexOf(p.id) >= 0);
+  }) || null;
+}
+function biparCodigo(codigo) {
+  var p = acharPorCodigo(codigo);
+  if (p) { adicionarProduto(p); return true; }
+  bip(true);
+  mostrarProdutoLido(null, codigo);
+  toast("Código " + codigo + " não está na planilha. Cadastre o produto ou confira o código.", true);
+  return false;
+}
+function totais() {
+  var subtotal = carrinho.reduce(function (s, i) { return s + i.preco * i.qtd; }, 0);
+  var qtdItens = carrinho.reduce(function (s, i) { return s + i.qtd; }, 0);
+  var descValor = numeroBR($("descontoValor").value);
+  var desconto = $("descontoTipo").value === "porcento" ? subtotal * descValor / 100 : descValor;
+  desconto = Math.min(Math.max(desconto, 0), subtotal);
+  var acrescimo = Math.max(numeroBR($("acrescimoValor").value), 0);
+  return { subtotal: subtotal, desconto: desconto, acrescimo: acrescimo, total: Math.max(subtotal - desconto + acrescimo, 0), qtdItens: qtdItens };
+}
+function renderizarCarrinho() {
+  $("cartItens").innerHTML = carrinho.map(function (item, idx) {
+    var img = urlImagem(item.imagem);
+    var mini = img ? '<img src="' + escapar(img) + '" alt="" onerror="this.remove()">' : escapar((item.nome || "?").charAt(0).toUpperCase());
+    return '<div class="item"><div class="mini">' + mini + "</div>" +
+      '<div class="detalhe"><div class="nome">' + escapar(item.nome) + "</div>" +
+      '<div class="unit">' + dinheiro(item.preco) + " cada" + (item.codigoBarras ? ' · <span class="mono">' + escapar(item.codigoBarras) + "</span>" : "") + "</div></div>" +
+      '<div class="qtd"><button type="button" data-qtd="-1" data-idx="' + idx + '" aria-label="Diminuir">−</button>' +
+      '<input type="text" inputmode="decimal" value="' + String(item.qtd).replace(".", ",") + '" data-qtd-input="' + idx + '" aria-label="Quantidade">' +
+      '<button type="button" data-qtd="1" data-idx="' + idx + '" aria-label="Aumentar">+</button></div>' +
+      '<div class="subtotal">' + dinheiro(item.preco * item.qtd) + "</div>" +
+      '<button type="button" class="remover" data-remover="' + idx + '" aria-label="Remover item"><svg class="ic"><use href="#i-lixeira"/></svg></button></div>';
+  }).join("");
+  $("cartVazio").hidden = carrinho.length > 0;
+  var t = totais();
+  $("itensInfo").textContent = (Math.round(t.qtdItens * 1000) / 1000) + (t.qtdItens === 1 ? " item" : " itens");
+  $("subtotalEl").textContent = dinheiro(t.subtotal);
+  $("descontoLinha").hidden = t.desconto <= 0;
+  $("descontoEl").textContent = "− " + dinheiro(t.desconto);
+  $("acrescimoLinha").hidden = t.acrescimo <= 0;
+  $("acrescimoEl").textContent = "+ " + dinheiro(t.acrescimo);
+  $("totalEl").textContent = dinheiro(t.total);
+  $("mobileTotal").textContent = dinheiro(t.total);
+  $("mobileItens").textContent = $("itensInfo").textContent + " na venda";
+  var podePagar = carrinho.length > 0 && t.total > 0;
+  $("btnPagar").disabled = !podePagar;
+  $("btnPagarMobile").disabled = !podePagar;
+  $("vendaNum").textContent = "Nº " + String(proximoNumero).padStart(4, "0");
+}
+$("cartItens").addEventListener("click", function (e) {
+  var btn = e.target.closest("[data-qtd],[data-remover]");
+  if (!btn) return;
+  if (btn.dataset.remover !== undefined && btn.hasAttribute("data-remover")) {
+    carrinho.splice(Number(btn.dataset.remover), 1);
+  } else {
+    var item = carrinho[Number(btn.dataset.idx)];
+    if (!item) return;
+    item.qtd = Math.round((item.qtd + Number(btn.dataset.qtd)) * 1000) / 1000;
+    if (item.qtd <= 0) carrinho.splice(Number(btn.dataset.idx), 1);
+  }
+  renderizarCarrinho();
+});
+$("cartItens").addEventListener("change", function (e) {
+  var input = e.target.closest("[data-qtd-input]");
+  if (!input) return;
+  var idx = Number(input.dataset.qtdInput);
+  var qtd = numeroBR(input.value);
+  if (!carrinho[idx]) return;
+  if (qtd <= 0) carrinho.splice(idx, 1); else carrinho[idx].qtd = qtd;
+  renderizarCarrinho();
+});
+["descontoValor", "acrescimoValor"].forEach(function (id) {
+  $(id).addEventListener("input", renderizarCarrinho);
+});
+$("descontoTipo").addEventListener("change", renderizarCarrinho);
+function limparVenda() {
+  carrinho = [];
+  $("clienteInput").value = "";
+  $("descontoValor").value = "";
+  $("acrescimoValor").value = "";
+  renderizarCarrinho();
+}
+$("btnLimpar").addEventListener("click", function () {
+  if (!carrinho.length) { toast("A venda já está vazia."); return; }
+  confirmar("Cancelar esta venda?", "Todos os itens bipados serão removidos do caixa. Os produtos da planilha não são apagados.", function () {
+    limparVenda();
+    toast("Venda cancelada.");
+  });
+});
+$("btnSuspender").addEventListener("click", function () {
+  if (!carrinho.length) { toast("Bipe pelo menos um item para guardar a venda.", true); return; }
+  suspensas.push({
+    numero: proximoNumero,
+    hora: new Date(),
+    cliente: $("clienteInput").value.trim(),
+    itens: JSON.parse(JSON.stringify(carrinho)),
+    descontoTipo: $("descontoTipo").value,
+    descontoValor: $("descontoValor").value,
+    acrescimoValor: $("acrescimoValor").value,
+    total: totais().total
+  });
+  limparVenda();
+  renderizarVendas();
+  toast("Venda guardada. Ela está na aba Vendas, em Vendas guardadas.");
+});
+
+/* ---------- busca e leitor fisico ---------- */
+$("buscaInput").addEventListener("keydown", function (e) {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  var termo = this.value.trim();
+  if (!termo) return;
+  if (acharPorCodigo(termo)) { biparCodigo(termo); this.value = ""; return; }
+  var achados = filtrarProdutos(termo);
+  if (achados.length === 1) {
+    adicionarProduto(achados[0]);
+    this.value = "";
+  } else if (achados.length > 1) {
+    $("buscaPasta").value = termo;
+    renderizarCatalogo();
+    abrirModal("modalPasta");
+    this.value = "";
+  } else {
+    biparCodigo(termo); // mostra o aviso de não encontrado
+  }
+});
+$("buscaPasta").addEventListener("input", renderizarCatalogo);
+$("btnPasta").addEventListener("click", function () {
+  $("buscaPasta").value = "";
+  renderizarCatalogo();
+  abrirModal("modalPasta");
+});
+$("buscaProdutos").addEventListener("input", renderizarProdutos);
+$("ordenarProdutos").addEventListener("change", renderizarProdutos);
+
+/* ---------- item avulso ---------- */
+$("btnAvulso").addEventListener("click", function () {
+  $("aNome").value = ""; $("aPreco").value = ""; $("aQtd").value = "1";
+  abrirModal("modalAvulso");
+  setTimeout(function () { $("aNome").focus(); }, 80);
+});
+$("btnAdicionarAvulso").addEventListener("click", function () {
+  var nome = $("aNome").value.trim();
+  var preco = numeroBR($("aPreco").value);
+  var qtd = numeroBR($("aQtd").value) || 1;
+  if (!nome || preco <= 0) { toast("Preencha o nome e um preço maior que zero.", true); return; }
+  fecharModal($("modalAvulso"));
+  adicionarItem({ chave: "avulso:" + nome.toLowerCase() + ":" + preco, id: "", nome: nome, preco: preco, imagem: "", codigoBarras: "" }, qtd);
+});
+
+/* ---------- pagamento e cupom ---------- */
+function abrirPagamento() {
+  if (!carrinho.length) return;
+  $("pagarTotal").textContent = dinheiro(totais().total);
+  $("recebidoInput").value = "";
+  $("pagErro").classList.remove("mostrar");
+  atualizarTroco();
+  abrirModal("modalPagamento");
+}
+$("btnPagar").addEventListener("click", abrirPagamento);
+$("btnPagarMobile").addEventListener("click", abrirPagamento);
+$("formas").addEventListener("click", function (e) {
+  var btn = e.target.closest("[data-forma]");
+  if (!btn) return;
+  formaPagamento = btn.dataset.forma;
+  document.querySelectorAll(".forma").forEach(function (f) { f.classList.toggle("selecionada", f === btn); });
+  $("blocoDinheiro").style.display = formaPagamento === "Dinheiro" ? "" : "none";
+});
+$("notasRapidas").addEventListener("click", function (e) {
+  var btn = e.target.closest("[data-nota]");
+  if (!btn) return;
+  var valor = btn.dataset.nota === "exato" ? totais().total : Number(btn.dataset.nota);
+  $("recebidoInput").value = valor.toFixed(2).replace(".", ",");
+  atualizarTroco();
+});
+$("recebidoInput").addEventListener("input", atualizarTroco);
+function atualizarTroco() {
+  var total = totais().total;
+  var recebido = numeroBR($("recebidoInput").value);
+  var diferenca = recebido - total;
+  $("trocoCaixa").classList.toggle("falta", diferenca < 0);
+  $("trocoRotulo").textContent = diferenca < 0 ? "Falta receber" : "Troco";
+  $("trocoEl").textContent = dinheiro(Math.abs(diferenca));
+}
+$("btnConfirmarPagamento").addEventListener("click", function () {
+  var t = totais();
+  var recebido = formaPagamento === "Dinheiro" ? numeroBR($("recebidoInput").value) : t.total;
+  if (formaPagamento === "Dinheiro" && recebido < t.total) {
+    var erro = $("pagErro");
+    erro.textContent = "O valor recebido é menor que o total. Faltam " + dinheiro(t.total - recebido) + ".";
+    erro.classList.add("mostrar");
+    return;
+  }
+  var venda = {
+    numero: proximoNumero++,
+    data: new Date(),
+    cliente: $("clienteInput").value.trim(),
+    itens: JSON.parse(JSON.stringify(carrinho)),
+    subtotal: t.subtotal, desconto: t.desconto, acrescimo: t.acrescimo, total: t.total,
+    forma: formaPagamento, recebido: recebido,
+    troco: formaPagamento === "Dinheiro" ? recebido - t.total : 0
+  };
+  vendas.unshift(venda);
+  fecharModal($("modalPagamento"));
+  limparVenda();
+  renderizarVendas();
+  bip(false);
+  mostrarCupom(venda);
+  toast("Venda " + venda.numero + " finalizada: " + dinheiro(venda.total) + " em " + venda.forma + ".");
+});
+function textoCupom(v) {
+  var largura = 36;
+  function linha(a, b) {
+    a = String(a); b = String(b);
+    if (a.length + b.length + 1 > largura) a = a.slice(0, largura - b.length - 1);
+    return a + " ".repeat(Math.max(largura - a.length - b.length, 1)) + b;
+  }
+  var partes = [];
+  partes.push("PDV PLANILHA");
+  partes.push("Venda Nº " + String(v.numero).padStart(4, "0") + "  " +
+    v.data.toLocaleDateString("pt-BR") + " " + v.data.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
+  if (v.cliente) partes.push("Cliente: " + v.cliente);
+  partes.push("-".repeat(largura));
+  v.itens.forEach(function (i) {
+    partes.push(i.nome.slice(0, largura));
+    partes.push(linha("  " + String(i.qtd).replace(".", ",") + " x " + dinheiro(i.preco), dinheiro(i.preco * i.qtd)));
+  });
+  partes.push("-".repeat(largura));
+  partes.push(linha("Subtotal", dinheiro(v.subtotal)));
+  if (v.desconto > 0) partes.push(linha("Desconto", "- " + dinheiro(v.desconto)));
+  if (v.acrescimo > 0) partes.push(linha("Acrescimo", "+ " + dinheiro(v.acrescimo)));
+  partes.push(linha("TOTAL", dinheiro(v.total)));
+  partes.push(linha("Pagamento", v.forma));
+  if (v.forma === "Dinheiro") {
+    partes.push(linha("Recebido", dinheiro(v.recebido)));
+    partes.push(linha("Troco", dinheiro(v.troco)));
+  }
+  partes.push("-".repeat(largura));
+  partes.push("Obrigado pela preferencia!");
+  return partes.join("\n");
+}
+function mostrarCupom(venda) {
+  vendaCupomAtual = venda;
+  var texto = textoCupom(venda);
+  $("cupomTexto").textContent = texto;
+  $("linkWhats").href = "https://wa.me/?text=" + encodeURIComponent(texto);
+  abrirModal("modalCupom");
+}
+function copiarTexto(texto, aviso) {
+  function pronto() { toast(aviso); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).then(pronto, function () { copiarManual(texto); pronto(); });
+  } else { copiarManual(texto); pronto(); }
+}
+function copiarManual(texto) {
+  var area = document.createElement("textarea");
+  area.value = texto;
+  area.style.position = "fixed"; area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  area.remove();
+}
+function baixarArquivo(nome, conteudo, tipo) {
+  var blob = new Blob([conteudo], { type: tipo || "text/plain;charset=utf-8" });
+  var link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = nome;
+  document.body.appendChild(link);
+  link.click();
+  setTimeout(function () { URL.revokeObjectURL(link.href); link.remove(); }, 400);
+}
+$("btnCopiarCupom").addEventListener("click", function () {
+  if (vendaCupomAtual) copiarTexto(textoCupom(vendaCupomAtual), "Cupom copiado.");
+});
+$("btnBaixarCupom").addEventListener("click", function () {
+  if (vendaCupomAtual) baixarArquivo("cupom-venda-" + vendaCupomAtual.numero + ".txt", textoCupom(vendaCupomAtual));
+});
+</script>
+<script>
+/* ---------- historico e vendas guardadas ---------- */
+function renderizarVendas() {
+  $("contadorVendas").textContent = vendas.length;
+  var total = vendas.reduce(function (s, v) { return s + v.total; }, 0);
+  var itens = vendas.reduce(function (s, v) {
+    return s + v.itens.reduce(function (a, i) { return a + i.qtd; }, 0);
+  }, 0);
+  $("statVendas").textContent = vendas.length;
+  $("statTotal").textContent = dinheiro(total);
+  $("statTicket").textContent = dinheiro(vendas.length ? total / vendas.length : 0);
+  $("statItens").textContent = Math.round(itens * 1000) / 1000;
+
+  $("listaSuspensas").innerHTML = suspensas.map(function (s, idx) {
+    var qtd = s.itens.reduce(function (a, i) { return a + i.qtd; }, 0);
+    return '<div class="registro"><div class="info"><div class="titulo">Venda guardada' +
+      (s.cliente ? " · " + escapar(s.cliente) : "") + "</div>" +
+      '<div class="sub">' + s.hora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) +
+      " · " + qtd + " item(ns): " + escapar(s.itens.map(function (i) { return i.nome; }).join(", ")) + "</div></div>" +
+      '<div class="valor">' + dinheiro(s.total) + "</div>" +
+      '<button type="button" class="btn primario" data-retomar="' + idx + '"><svg class="ic"><use href="#i-play"/></svg>Retomar</button>' +
+      '<button type="button" class="icone-btn excluir" data-descartar="' + idx + '" aria-label="Descartar venda guardada"><svg class="ic"><use href="#i-lixeira"/></svg></button></div>';
+  }).join("");
+  $("suspensasVazia").hidden = suspensas.length > 0;
+
+  $("listaVendas").innerHTML = vendas.map(function (v, idx) {
+    var qtd = v.itens.reduce(function (a, i) { return a + i.qtd; }, 0);
+    return '<div class="registro"><div class="info"><div class="titulo">Venda Nº ' + String(v.numero).padStart(4, "0") +
+      (v.cliente ? " · " + escapar(v.cliente) : "") + ' <span class="selo">' + escapar(v.forma) + "</span></div>" +
+      '<div class="sub">' + v.data.toLocaleDateString("pt-BR") + " " +
+      v.data.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) +
+      " · " + qtd + " item(ns): " + escapar(v.itens.map(function (i) { return i.nome; }).join(", ")) + "</div></div>" +
+      '<div class="valor">' + dinheiro(v.total) + "</div>" +
+      '<button type="button" class="btn" data-cupom="' + idx + '">Ver cupom</button></div>';
+  }).join("");
+  $("vendasVazia").hidden = vendas.length > 0;
+}
+document.addEventListener("click", function (e) {
+  var alvo;
+  if ((alvo = e.target.closest("[data-cupom]"))) {
+    mostrarCupom(vendas[Number(alvo.dataset.cupom)]);
+  } else if ((alvo = e.target.closest("[data-retomar]"))) {
+    var idx = Number(alvo.dataset.retomar);
+    if (carrinho.length) { toast("Guarde ou finalize a venda atual antes de retomar outra.", true); return; }
+    var s = suspensas.splice(idx, 1)[0];
+    carrinho = s.itens;
+    $("clienteInput").value = s.cliente;
+    $("descontoTipo").value = s.descontoTipo;
+    $("descontoValor").value = s.descontoValor;
+    $("acrescimoValor").value = s.acrescimoValor;
+    renderizarCarrinho();
+    renderizarVendas();
+    trocarView("venda");
+    toast("Venda guardada retomada no caixa.");
+  } else if ((alvo = e.target.closest("[data-descartar]"))) {
+    var idx2 = Number(alvo.dataset.descartar);
+    confirmar("Descartar venda guardada?", "Os itens desta venda guardada serão removidos e ela não entra no histórico.", function () {
+      suspensas.splice(idx2, 1);
+      renderizarVendas();
+      toast("Venda guardada descartada.");
+    });
+  }
+});
+$("btnExportar").addEventListener("click", function () {
+  if (!vendas.length) { toast("Ainda não há vendas nesta sessão para exportar.", true); return; }
+  var linhas = [["numero", "data", "hora", "cliente", "itens", "subtotal", "desconto", "acrescimo", "total", "pagamento", "recebido", "troco"]];
+  vendas.slice().reverse().forEach(function (v) {
+    linhas.push([v.numero, v.data.toLocaleDateString("pt-BR"),
+      v.data.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+      v.cliente, v.itens.map(function (i) { return i.qtd + "x " + i.nome; }).join(" | "),
+      v.subtotal.toFixed(2).replace(".", ","), v.desconto.toFixed(2).replace(".", ","),
+      v.acrescimo.toFixed(2).replace(".", ","), v.total.toFixed(2).replace(".", ","),
+      v.forma, v.recebido.toFixed(2).replace(".", ","), v.troco.toFixed(2).replace(".", ",")]);
+  });
+  var csv = linhas.map(function (l) {
+    return l.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(";");
+  }).join("\n");
+  baixarArquivo("vendas-pdv.csv", "\uFEFF" + csv, "text/csv;charset=utf-8");
+  toast("Arquivo de vendas baixado.");
+});
+
+/* ---------- cadastrar / editar / excluir produto ---------- */
+function atualizarPrevia() {
+  var img = urlImagem($("fImagem").value);
+  $("previaFoto").innerHTML = img
+    ? '<img src="' + escapar(img) + '" alt="Prévia da foto do produto" onerror="this.parentNode.textContent=\'Não consegui carregar esta imagem. Confira o link.\'">'
+    : "A foto do produto aparece aqui";
+}
+$("fImagem").addEventListener("input", atualizarPrevia);
+function abrirFormulario(id, codigoPreenchido) {
+  editandoId = id || null;
+  var p = id ? produtos.find(function (x) { return x.id === id; }) : null;
+  $("formTitulo").textContent = p ? "Editar produto" : "Cadastrar produto";
+  $("fImagem").value = p ? p.imagem : "";
+  $("fNome").value = p ? p.nome : "";
+  $("fPreco").value = p ? p.preco.toFixed(2).replace(".", ",") : "";
+  $("fCodigo").value = p ? p.codigoBarras : (codigoPreenchido || "");
+  $("fId").value = p ? p.id : gerarIdUnico();
+  $("formErro").classList.remove("mostrar");
+  atualizarPrevia();
+  abrirModal("modalProduto");
+  setTimeout(function () { $(p ? "fNome" : "fNome").focus(); }, 80);
+}
+$("btnSalvarProduto").addEventListener("click", function () {
+  var dados = {
+    acao: editandoId ? "editar" : "cadastrar",
+    imagem: $("fImagem").value.trim(),
+    nome: $("fNome").value.trim(),
+    preco: numeroBR($("fPreco").value),
+    codigoBarras: $("fCodigo").value.trim(),
+    id: editandoId || $("fId").value.trim() || gerarIdUnico()
+  };
+  var erro = $("formErro");
+  function falhar(msg) { erro.textContent = msg; erro.classList.add("mostrar"); }
+  if (!dados.nome) return falhar("Preencha o nome do produto (coluna B).");
+  if (dados.preco <= 0) return falhar("Preencha um preço maior que zero (coluna C). Ex.: 9,90");
+  if (dados.codigoBarras) {
+    var duplicado = produtos.find(function (p) {
+      return String(p.codigoBarras).trim() === dados.codigoBarras && p.id !== dados.id;
+    });
+    if (duplicado) return falhar("Este código de barras já é do produto \"" + duplicado.nome + "\". Confira o código para não duplicar.");
+  }
+  if (!editandoId && produtos.some(function (p) { return p.id === dados.id; })) {
+    dados.id = gerarIdUnico(); // nunca envia ID repetido
+    $("fId").value = dados.id;
+  }
+  var btn = $("btnSalvarProduto");
+  btn.disabled = true;
+  btn.textContent = "Enviando para a planilha…";
+  enviarParaPlanilha(dados).then(function (resposta) {
+    fecharModal($("modalProduto"));
+    toast(editandoId ? "Produto atualizado na planilha." :
+      "Produto cadastrado na planilha com ID " + (resposta.id || dados.id) + ".");
+  }).catch(function (e) {
+    falhar(e.message);
+  }).then(function () {
+    btn.disabled = false;
+    btn.innerHTML = '<svg class="ic"><use href="#i-check"/></svg>Salvar na planilha';
+  });
+});
+function excluirProduto(id) {
+  var p = produtos.find(function (x) { return x.id === id; });
+  if (!p) return;
+  confirmar("Excluir \"" + p.nome + "\"?",
+    "A linha deste produto na planilha (ID " + p.id + ") será enviada toda em branco: imagem, nome, preço, código de barras e ID apagados. Ele some do sistema.",
+    function () {
+      enviarParaPlanilha({ acao: "excluir", imagem: "", nome: "", preco: "", codigoBarras: "", id: p.id })
+        .then(function () {
+          carrinho = carrinho.filter(function (i) { return i.id !== p.id; });
+          renderizarCarrinho();
+          toast("Produto excluído da planilha.");
+        })
+        .catch(function (e) { toast(e.message, true); });
+    });
+}
+
+/* ---------- scanner de camera ---------- */
+function abrirScanner(destino) {
+  scannerDestino = destino;
+  codigoNaoEncontrado = "";
+  $("btnCadastrarCodigo").hidden = true;
+  $("scannerTitulo").textContent = destino === "formulario" ? "Bipar código do produto" : "Bipar com a câmera";
+  $("scannerMsg").textContent = "Aponte a câmera para o código de barras do produto. Permita o uso da câmera quando o aparelho pedir.";
+  abrirModal("modalScanner");
+  if (typeof Html5Qrcode === "undefined") {
+    $("scannerMsg").textContent = "O leitor de câmera não carregou neste aparelho. Use o leitor de caixa no campo de busca ou digite o código.";
+    return;
+  }
+  try {
+    leitor = new Html5Qrcode("leitorCamera");
+    leitor.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 280, height: 170 } },
+      function (codigo) { codigoLido(String(codigo).trim()); },
+      function () {}
+    ).catch(function () {
+      $("scannerMsg").textContent = "Não consegui abrir a câmera. Confira a permissão da câmera no navegador, ou digite o código no campo de busca.";
+    });
+  } catch (e) {
+    $("scannerMsg").textContent = "Câmera indisponível neste aparelho. Digite o código no campo de busca.";
+  }
+}
+function pararScanner() {
+  if (leitor) {
+    var atual = leitor;
+    leitor = null;
+    try {
+      atual.stop().then(function () { try { atual.clear(); } catch (e) {} }).catch(function () {});
+    } catch (e) {}
+  }
+}
+function codigoLido(codigo) {
+  var agora = Date.now();
+  if (codigo === ultimoBip.codigo && agora - ultimoBip.hora < 1800) return; // evita bip repetido
+  ultimoBip = { codigo: codigo, hora: agora };
+  if (scannerDestino === "formulario") {
+    $("fCodigo").value = codigo;
+    bip(false);
+    fecharModal($("modalScanner"));
+    toast("Código " + codigo + " preenchido no cadastro.");
+    return;
+  }
+  var p = acharPorCodigo(codigo);
+  if (p) {
+    adicionarProduto(p);
+    $("scannerMsg").textContent = p.nome + " — " + dinheiro(p.preco) + " entrou na venda. Continue bipando ou feche a câmera.";
+    $("btnCadastrarCodigo").hidden = true;
+  } else {
+    bip(true);
+    codigoNaoEncontrado = codigo;
+    $("scannerMsg").textContent = "Código " + codigo + " não está na planilha. Toque em cadastrar para enviar este produto para a planilha, ou continue bipando.";
+    $("btnCadastrarCodigo").hidden = false;
+  }
+}
+/* ---------- câmera dentro do quadrado da tela de venda ---------- */
+var leitorPagina = null;
+var cameraPaginaLigada = false;
+function abrirCameraPagina() {
+  if (cameraPaginaLigada) return;
+  if (typeof Html5Qrcode === "undefined") {
+    toast("O leitor de câmera não carregou neste aparelho. Digite o código no campo abaixo do quadrado.", true);
+    return;
+  }
+  var btn = $("btnAbrirCamera");
+  btn.disabled = true;
+  btn.textContent = "Abrindo câmera…";
+  try {
+    leitorPagina = new Html5Qrcode("leitorPagina");
+    leitorPagina.start(
+      { facingMode: "environment" },
+      {
+        fps: 10,
+        qrbox: function (largura, altura) {
+          var lado = Math.floor(Math.min(largura, altura) * 0.72);
+          return { width: lado, height: lado };
+        }
+      },
+      function (codigo) { codigoLidoPagina(String(codigo).trim()); },
+      function () {}
+    ).then(function () {
+      cameraPaginaLigada = true;
+      $("quadradoCamera").classList.add("ligado");
+      $("cameraPlaceholder").hidden = true;
+      $("molduraCamera").hidden = false;
+      $("btnFecharCamera").hidden = false;
+      btn.disabled = false;
+      btn.innerHTML = '<svg class="ic"><use href="#i-camera"/></svg>Abrir câmera';
+    }).catch(function () {
+      btn.disabled = false;
+      btn.innerHTML = '<svg class="ic"><use href="#i-camera"/></svg>Abrir câmera';
+      toast("Não consegui abrir a câmera. Permita o uso da câmera no navegador, ou digite o código no campo abaixo.", true);
+    });
+  } catch (e) {
+    btn.disabled = false;
+    btn.innerHTML = '<svg class="ic"><use href="#i-camera"/></svg>Abrir câmera';
+    toast("Câmera indisponível neste aparelho. Digite o código no campo abaixo do quadrado.", true);
+  }
+}
+function fecharCameraPagina() {
+  if (leitorPagina) {
+    var atual = leitorPagina;
+    leitorPagina = null;
+    try {
+      atual.stop().then(function () { try { atual.clear(); } catch (e) {} }).catch(function () {});
+    } catch (e) {}
+  }
+  cameraPaginaLigada = false;
+  $("quadradoCamera").classList.remove("ligado");
+  $("cameraPlaceholder").hidden = false;
+  $("molduraCamera").hidden = true;
+  $("btnFecharCamera").hidden = true;
+}
+function codigoLidoPagina(codigo) {
+  var agora = Date.now();
+  if (codigo === ultimoBip.codigo && agora - ultimoBip.hora < 1800) return; // evita bip repetido
+  ultimoBip = { codigo: codigo, hora: agora };
+  biparCodigo(codigo); // mostra produto + valor embaixo do quadrado e entra na venda
+}
+$("btnAbrirCamera").addEventListener("click", abrirCameraPagina);
+$("btnFecharCamera").addEventListener("click", fecharCameraPagina);
+$("btnBiparCodigo").addEventListener("click", function () { abrirScanner("formulario"); });
+$("btnCadastrarCodigo").addEventListener("click", function () {
+  fecharModal($("modalScanner"));
+  abrirFormulario(null, codigoNaoEncontrado);
+});
+
+/* ---------- topo, abas e atalhos ---------- */
+function trocarView(nome) {
+  if (nome !== "venda") fecharCameraPagina();
+  document.querySelectorAll(".aba").forEach(function (a) { a.classList.toggle("ativa", a.dataset.view === nome); });
+  document.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("ativa", v.id === "view-" + nome); });
+  $("barraMovel").style.display = "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll(".aba").forEach(function (aba) {
+  aba.addEventListener("click", function () { trocarView(aba.dataset.view); });
+});
+$("btnSync").addEventListener("click", function () { sincronizar(true); });
+$("btnNovoTop").addEventListener("click", function () { abrirFormulario(null); });
+$("btnNovoProduto").addEventListener("click", function () { abrirFormulario(null); });
+$("btnCodigoTop").addEventListener("click", function () { abrirModal("modalCodigo"); });
+$("btnSom").addEventListener("click", function () {
+  somLigado = !somLigado;
+  this.innerHTML = '<svg class="ic"><use href="#' + (somLigado ? "i-som" : "i-mudo") + '"/></svg>';
+  toast(somLigado ? "Som do bip ligado." : "Som do bip desligado.");
+  if (somLigado) bip(false);
+});
+$("btnTema").addEventListener("click", function () {
+  var escuro = document.documentElement.dataset.theme === "dark" ||
+    (!document.documentElement.dataset.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = escuro ? "light" : "dark";
+});
+$("btnCopiarCodigo").addEventListener("click", function () {
+  copiarTexto($("appsScriptCode").textContent.trim(), "Código do Apps Script copiado. Cole no Código.gs.");
+});
+$("btnCopiarTeste").addEventListener("click", function () {
+  copiarTexto("\tProduto de teste\t1,00\t7890000000017\tTESTE001",
+    "Produto de teste copiado. Cole na célula A10 da planilha e sincronize.");
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "F2") {
+    e.preventDefault();
+    trocarView("venda");
+    $("buscaInput").focus();
+  } else if (e.key === "F4") {
+    e.preventDefault();
+    if (!$("btnPagar").disabled) abrirPagamento();
+  } else if (e.key === "Escape") {
+    document.querySelectorAll(".modal.aberto").forEach(fecharModal);
+  }
+});
+function atualizarRelogio() {
+  var agora = new Date();
+  $("relogio").textContent = agora.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" }) +
+    " · " + agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+setInterval(atualizarRelogio, 30000);
+atualizarRelogio();
+
+/* ---------- inicio ---------- */
+$("codigoPre").textContent = $("appsScriptCode").textContent.trim();
+renderizarCatalogo();
+renderizarProdutos();
+renderizarCarrinho();
+renderizarVendas();
+sincronizar(false);
+</script>
+</body>
+</html>
